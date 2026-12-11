@@ -38,7 +38,7 @@ const cover = page(`
   <div style="margin-top:30px" class="pill"><i></i>cost-forge.graftsoft.com</div>
 </div>
 <div class="shot" style="width:760px;left:585px;top:120px;transform:perspective(2200px) rotateY(-9deg) rotateX(3deg);transform-origin:left center"><img src="${img('dashboard')}"></div>
-<div class="shot" style="width:440px;left:72px;top:440px;transform:perspective(2200px) rotateY(-7deg) rotateX(3deg);transform-origin:left center"><img src="${img('dashboard-slate')}"></div>
+<div class="shot" style="width:440px;left:72px;top:440px;transform:perspective(2200px) rotateY(-7deg) rotateX(3deg);transform-origin:left center"><img src="${img('dashboard-neon')}"></div>
 <div class="shot" style="width:380px;left:760px;top:455px;border-radius:12px;box-shadow:0 40px 80px -25px rgba(19,27,46,.55)"><div style="width:380px;height:240px;overflow:hidden;position:relative;background:#0b0e17"><img src="${img('assistant-receipt')}" style="position:absolute;width:1230px;max-width:none;left:-496px;top:-292px"></div></div>
 `);
 
@@ -107,7 +107,7 @@ const arch = page(`
   </div>
 
   <div class="lane">
-    <span class="tag">API · NestJS + Prisma · Render</span>
+    <span class="tag">API · NestJS + Prisma · Vercel</span>
     <div class="row">
       <div class="box"><h4>Build prompt</h4><p>Visitor's 40 recent expenses, categories, display currency, today's date</p><code>POST /api/ai/chat</code></div>
       <div class="arrow">→</div>

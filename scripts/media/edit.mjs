@@ -45,7 +45,7 @@ const CHAPTERS = [
   { key: 'demo', n: '02', ru: 'Демо-данные в один клик', en: 'Demo data in one click' },
   { key: 'expenses', n: '03', ru: '«Траты» и «Сроки»', en: 'Expenses & expiries' },
   { key: 'ai', n: '04', ru: 'FORGE//AI: фото чека и команды словами', en: 'Receipt photo & plain-language commands' },
-  { key: 'themes', n: '05', ru: 'Темы: NEON CORE → SLATE LIGHT', en: 'Themes, switched instantly' },
+  { key: 'themes', n: '05', ru: 'Темы: SLATE LIGHT → NEON CORE', en: 'Themes, switched instantly' },
 ];
 const plateHtml = (c) => `<!doctype html><html><head><style>${FONT}
 *{margin:0;box-sizing:border-box}html,body{width:960px;height:600px;background:transparent}

@@ -3,7 +3,7 @@
 // Usage: node record.mjs   (API :4000 + web :3000; clears and reseeds the media visitor's data through the UI)
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { api, launch, settle, storageInit, THEMES, WEB } from './lib.mjs';
+import { api, launch, settle, storageInit, themeId, THEMES, WEB } from './lib.mjs';
 
 const WORK = join(import.meta.dirname, '.work');
 const FRAMES = join(WORK, 'frames');
@@ -45,7 +45,8 @@ const mark = (name) => { marks.push({ name, t: now() }); console.log(`[mark] ${n
 async function main() {
   await api('DELETE', '/my-data').catch(() => undefined); // chapter 1 starts from an empty dashboard
 
-  const { browser, context, page } = await launch({ storage: storageInit({ theme: THEMES.neon, extra: { 'costforge-ai-fab-hidden': '1' } }) });
+  const slate = await themeId(THEMES.slate);
+  const { browser, context, page } = await launch({ storage: storageInit({ theme: slate, extra: { 'costforge-ai-fab-hidden': '1' } }) });
   await context.addInitScript(CURSOR);
   const pause = (ms) => page.waitForTimeout(ms);
 
@@ -158,12 +159,12 @@ async function main() {
   await sendAndWait(box);
   await pause(2800);
 
-  // 5 · Themes: NEON CORE → SLATE LIGHT
+  // 5 · Themes: SLATE LIGHT → NEON CORE
   mark('themes');
   await click(page.locator('aside nav a[href="/themes"]').first());
   await settle(page, 1000);
-  const slateCard = page.locator('div').filter({ has: page.getByText('SLATE LIGHT', { exact: true }) }).filter({ has: page.getByRole('button', { name: /применить/i }) }).last();
-  await click(slateCard.getByRole('button', { name: /применить/i }).first());
+  const neonCard = page.locator('div').filter({ has: page.getByText('NEON CORE', { exact: true }) }).filter({ has: page.getByRole('button', { name: /применить/i }) }).last();
+  await click(neonCard.getByRole('button', { name: /применить/i }).first());
   await pause(2000);
   await click(page.locator('aside nav a[href="/"]').first());
   await settle(page, 900);

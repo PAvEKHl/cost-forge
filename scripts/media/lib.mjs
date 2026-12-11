@@ -10,7 +10,18 @@ export const SITE = 'O:/Egor`s his siteANDMe/Egore site';
 export const IMG_DIR = join(SITE, 'public/images/cases/cost-forge');
 export const VID_DIR = join(SITE, 'public/videos/cases/cost-forge');
 export const CLIENT_ID = 'media-gra16-cost-forge';
-export const THEMES = { neon: 1, slate: 11 };
+/** Theme ids differ between databases (local vs Supabase), so they are resolved by name from GET /api/themes. */
+export const THEMES = { neon: 'NEON CORE', slate: 'SLATE LIGHT' };
+let themeIds = null;
+export async function themeId(name) {
+  if (!themeIds) {
+    const res = await fetch(`${API}/api/themes`);
+    if (!res.ok) throw new Error(`GET /themes → ${res.status}`);
+    themeIds = Object.fromEntries((await res.json()).map((t) => [t.name, t.id]));
+  }
+  if (!(name in themeIds)) throw new Error(`theme ${name} not found`);
+  return themeIds[name];
+}
 
 export async function api(method, path, body, clientId = CLIENT_ID) {
   const res = await fetch(`${API}/api${path}`, {
@@ -30,11 +41,11 @@ export async function resetDemo() {
 }
 
 /** localStorage for every page load in the context (theme, locale, tour, ai chats). */
-export function storageInit({ theme = THEMES.neon, onboarded = true, tourStep = null, extra = {} } = {}) {
+export function storageInit({ theme, onboarded = true, tourStep = null, extra = {} } = {}) {
   const entries = {
     'costforge-client-id': CLIENT_ID,
     'costforge-locale': 'ru',
-    'costforge-theme-id': String(theme),
+    ...(theme !== undefined ? { 'costforge-theme-id': String(theme) } : {}),
     ...(onboarded ? { 'costforge-onboarded': '1' } : {}),
     ...(tourStep !== null ? { 'costforge-briefing-step': String(tourStep) } : {}),
     ...extra,

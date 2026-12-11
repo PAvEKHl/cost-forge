@@ -1,7 +1,9 @@
 // GRA-16 · Step 6 — case screenshots: 1440×900 @2x → 2400×1500 WebP into the site's public/images/cases/cost-forge.
-// Usage: node shots.mjs   (needs API :4000 and web :3000; reseeds demo data for the media visitor)
+// Usage: node shots.mjs   (MEDIA_WEB_URL / MEDIA_API_URL, default localhost; reseeds demo data for the media visitor)
+// Main theme is SLATE LIGHT (the default for new visitors); dashboard-neon is the dark contrast shot.
+// The admin shot needs MEDIA_ADMIN_KEY in the environment and is skipped without it.
 import { join } from 'node:path';
-import { launch, resetDemo, settle, shot, storageInit, THEMES, WEB } from './lib.mjs';
+import { launch, resetDemo, settle, shot, storageInit, themeId, THEMES, WEB } from './lib.mjs';
 
 const RECEIPT = join(import.meta.dirname, '..', 'fixtures', 'receipt-grocery-ru.png');
 const NO_FAB = { 'costforge-ai-fab-hidden': '1' };
@@ -27,11 +29,14 @@ async function session(names, opts, fn) {
 }
 
 async function main() {
+  const SLATE = await themeId(THEMES.slate);
+  const NEON = await themeId(THEMES.neon);
+  const ADMIN_KEY = process.env.MEDIA_ADMIN_KEY;
   const seed = ONLY ? null : await resetDemo();
   if (seed) console.log(`demo seeded: ${seed.expensesCreated} expenses, ${seed.productsCreated} expiry items`);
 
-  // ---- NEON CORE: dashboard, expenses, expiries, themes, admin ----
-  await session(['dashboard', 'dashboard-forecast', 'expenses', 'expenses-filter', 'expiries', 'expiries-filter', 'themes', 'admin'], { theme: THEMES.neon, extra: NO_FAB }, async (page) => {
+  // ---- SLATE LIGHT: dashboard, expenses, expiries, themes, admin ----
+  await session(['dashboard', 'dashboard-forecast', 'expenses', 'expenses-filter', 'expiries', 'expiries-filter', 'themes', 'admin'], { theme: SLATE, extra: NO_FAB }, async (page) => {
     await page.goto(WEB + '/');
     await settle(page, 1500);
     await snap(page, 'dashboard');
@@ -64,16 +69,20 @@ async function main() {
     await settle(page, 1200);
     await snap(page, 'themes');
 
+    if (!ADMIN_KEY) {
+      if (want('admin')) console.log('  admin.webp skipped: set MEDIA_ADMIN_KEY to retake it');
+      return;
+    }
     await page.goto(WEB + '/admin');
     await settle(page, 800);
-    await page.locator('input[type=password]').fill('kiknog456');
+    await page.locator('input[type=password]').fill(ADMIN_KEY);
     await page.locator('input[type=password]').press('Enter');
     await settle(page, 1500);
     await snap(page, 'admin');
   });
 
   // ---- FORGE//AI: receipt photo, then a text command (real Adaption Labs calls) ----
-  await session(['assistant-receipt', 'assistant-command'], { theme: THEMES.neon, extra: NO_FAB }, async (page) => {
+  await session(['assistant-receipt', 'assistant-command'], { theme: SLATE, extra: NO_FAB }, async (page) => {
     await page.goto(WEB + '/assistant');
     await settle(page, 1000);
     await page.locator('input[type=file]').first().setInputFiles(RECEIPT);
@@ -96,15 +105,15 @@ async function main() {
     await snap(page, 'assistant-command');
   });
 
-  // ---- SLATE LIGHT ----
-  await session(['dashboard-slate'], { theme: THEMES.slate, extra: NO_FAB }, async (page) => {
+  // ---- NEON CORE: the dark contrast shot ----
+  await session(['dashboard-neon'], { theme: NEON, extra: NO_FAB }, async (page) => {
     await page.goto(WEB + '/');
     await settle(page, 1500);
-    await snap(page, 'dashboard-slate');
+    await snap(page, 'dashboard-neon');
   });
 
   // ---- Onboarding: tour step on an expiry card (index 8 = productCard) ----
-  await session(['onboarding'], { theme: THEMES.neon, onboarded: false, tourStep: 8, extra: NO_FAB }, async (page) => {
+  await session(['onboarding'], { theme: SLATE, onboarded: false, tourStep: 8, extra: NO_FAB }, async (page) => {
     await page.goto(WEB + '/products');
     await settle(page, 2200);
     await snap(page, 'onboarding');
