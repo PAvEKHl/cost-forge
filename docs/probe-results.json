@@ -1,0 +1,429 @@
+{
+  "runs": [
+    {
+      "summary": {
+        "runAt": "2026-12-11T08:09:47.913Z",
+        "baseUrl": "https://api.prod.adaptionlabs.ai/api/v1",
+        "model": "gemma-4-31b-it",
+        "visionModel": "gemma-4-31b-it",
+        "nodeVersion": "24.18.0",
+        "latencyMs": {
+          "text": {
+            "n": 5,
+            "min": 441,
+            "avg": 707,
+            "p50": 775,
+            "p95": 1025,
+            "max": 1025
+          },
+          "vision": {
+            "n": 1,
+            "min": 936,
+            "avg": 936,
+            "p50": 936,
+            "p95": 936,
+            "max": 936
+          }
+        },
+        "passed": 10,
+        "total": 11
+      },
+      "results": [
+        {
+          "name": "models.list",
+          "ok": true,
+          "status": 200,
+          "ms": 1249,
+          "expectation": "200 и список моделей (если эндпоинт поддерживается)",
+          "passed": true,
+          "content": "models: 9"
+        },
+        {
+          "name": "text #1",
+          "ok": true,
+          "status": 200,
+          "ms": 441,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #2",
+          "ok": true,
+          "status": 200,
+          "ms": 1025,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #3",
+          "ok": true,
+          "status": 200,
+          "ms": 466,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #4",
+          "ok": true,
+          "status": 200,
+          "ms": 829,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #5",
+          "ok": true,
+          "status": 200,
+          "ms": 775,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "vision #1",
+          "ok": false,
+          "status": null,
+          "ms": 90017,
+          "expectation": "200 и ответ 14 / 14.00",
+          "passed": false,
+          "error": "TimeoutError: The operation was aborted due to timeout"
+        },
+        {
+          "name": "vision #2",
+          "ok": true,
+          "status": 200,
+          "ms": 936,
+          "expectation": "200 и ответ 14 / 14.00",
+          "passed": true,
+          "content": "14.00",
+          "usage": {
+            "prompt_tokens": 300,
+            "completion_tokens": 6,
+            "total_tokens": 306,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "error: invalid key",
+          "ok": false,
+          "status": 403,
+          "ms": 685,
+          "expectation": "401/403, без утечки деталей",
+          "passed": true,
+          "bodySnippet": "{\"error\":{\"message\":\"This API key cannot access this endpoint\",\"type\":\"permission_error\",\"code\":\"permission_denied\",\"param\":null}}"
+        },
+        {
+          "name": "error: unknown model",
+          "ok": false,
+          "status": 404,
+          "ms": 1782,
+          "expectation": "4xx (400/404/422)",
+          "passed": true,
+          "bodySnippet": "{\"error\":{\"message\":\"The requested model is not available\",\"type\":\"not_found_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}"
+        },
+        {
+          "name": "error: non-image payload",
+          "ok": false,
+          "status": 400,
+          "ms": 914,
+          "expectation": "информативно: как апстрим реагирует на битое изображение",
+          "passed": true,
+          "info": true,
+          "bodySnippet": "{\"error\":{\"message\":\"The model provider rejected the request\",\"type\":\"invalid_request_error\",\"code\":\"invalid_request\",\"param\":null}}"
+        },
+        {
+          "name": "timeout: 300 ms budget",
+          "ok": false,
+          "status": null,
+          "ms": 305,
+          "expectation": "клиентский TimeoutError через ~300 мс",
+          "passed": true,
+          "error": "TimeoutError: The operation was aborted due to timeout"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "runAt": "2026-12-11T08:10:30.328Z",
+        "baseUrl": "https://api.prod.adaptionlabs.ai/api/v1",
+        "model": "gemma-4-31b-it",
+        "visionModel": "gemma-4-31b-it",
+        "nodeVersion": "24.18.0",
+        "latencyMs": {
+          "text": {
+            "n": 5,
+            "min": 406,
+            "avg": 703,
+            "p50": 446,
+            "p95": 1766,
+            "max": 1766
+          },
+          "vision": {
+            "n": 2,
+            "min": 531,
+            "avg": 575,
+            "p50": 531,
+            "p95": 618,
+            "max": 618
+          }
+        },
+        "passed": 11,
+        "total": 11
+      },
+      "results": [
+        {
+          "name": "models.list",
+          "ok": true,
+          "status": 200,
+          "ms": 2654,
+          "expectation": "200 и список моделей (если эндпоинт поддерживается)",
+          "passed": true,
+          "content": "models: 9"
+        },
+        {
+          "name": "text #1",
+          "ok": true,
+          "status": 200,
+          "ms": 460,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #2",
+          "ok": true,
+          "status": 200,
+          "ms": 1766,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #3",
+          "ok": true,
+          "status": 200,
+          "ms": 406,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #4",
+          "ok": true,
+          "status": 200,
+          "ms": 446,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "text #5",
+          "ok": true,
+          "status": 200,
+          "ms": 435,
+          "expectation": "200 и JSON с sum=42",
+          "passed": true,
+          "content": "{\"ok\": true, \"sum\": 42}",
+          "usage": {
+            "prompt_tokens": 50,
+            "completion_tokens": 13,
+            "total_tokens": 63,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "vision #1",
+          "ok": true,
+          "status": 200,
+          "ms": 531,
+          "expectation": "200 и ответ 14 / 14.00",
+          "passed": true,
+          "content": "14.00",
+          "usage": {
+            "prompt_tokens": 300,
+            "completion_tokens": 6,
+            "total_tokens": 306,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "vision #2",
+          "ok": true,
+          "status": 200,
+          "ms": 618,
+          "expectation": "200 и ответ 14 / 14.00",
+          "passed": true,
+          "content": "14.00",
+          "usage": {
+            "prompt_tokens": 300,
+            "completion_tokens": 6,
+            "total_tokens": 306,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            }
+          }
+        },
+        {
+          "name": "error: invalid key",
+          "ok": false,
+          "status": 403,
+          "ms": 195,
+          "expectation": "401/403, без утечки деталей",
+          "passed": true,
+          "bodySnippet": "{\"error\":{\"message\":\"This API key cannot access this endpoint\",\"type\":\"permission_error\",\"code\":\"permission_denied\",\"param\":null}}"
+        },
+        {
+          "name": "error: unknown model",
+          "ok": false,
+          "status": 404,
+          "ms": 256,
+          "expectation": "4xx (400/404/422)",
+          "passed": true,
+          "bodySnippet": "{\"error\":{\"message\":\"The requested model is not available\",\"type\":\"not_found_error\",\"code\":\"model_not_found\",\"param\":\"model\"}}"
+        },
+        {
+          "name": "error: non-image payload",
+          "ok": false,
+          "status": null,
+          "ms": 19261,
+          "expectation": "информативно: как апстрим реагирует на битое изображение",
+          "passed": true,
+          "info": true,
+          "error": "TypeError: fetch failed (cause: UND_ERR_SOCKET other side closed)"
+        },
+        {
+          "name": "timeout: 300 ms budget",
+          "ok": false,
+          "status": null,
+          "ms": 314,
+          "expectation": "клиентский TimeoutError через ~300 мс",
+          "passed": true,
+          "error": "TimeoutError: The operation was aborted due to timeout"
+        }
+      ]
+    }
+  ]
+}

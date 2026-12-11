@@ -1,0 +1,2324 @@
+{
+  "summary": {
+    "runId": "mxipkjp1",
+    "runAt": "2026-12-11T08:14:17.071Z",
+    "apiUrl": "http://localhost:4000",
+    "model": "gemma-4-31b-it",
+    "scenarios": 15,
+    "rounds": 3,
+    "attempts": 45,
+    "stableScenarios": 15,
+    "rates": {
+      "source": "nbrb",
+      "date": "2026-12-11"
+    },
+    "callSuccessRate": 100,
+    "scenarioPassRate": 100,
+    "intentAccuracy": 100,
+    "itemRecall": 100,
+    "itemPrecision": 100,
+    "amountAccuracy": 100,
+    "qtyAccuracy": 100,
+    "categoryAccuracy": 100,
+    "receiptDateAccuracy": 100,
+    "counts": {
+      "expectedItems": 48,
+      "matchedItems": 48,
+      "addedItems": 48,
+      "receiptItems": 30
+    },
+    "latencyMs": {
+      "all": {
+        "n": 45,
+        "avg": 1951,
+        "p50": 1299,
+        "p95": 5218,
+        "max": 5527
+      },
+      "text": {
+        "n": 36,
+        "avg": 1429,
+        "p50": 1161,
+        "p95": 3118,
+        "max": 5527
+      },
+      "vision": {
+        "n": 9,
+        "avg": 4039,
+        "p50": 3758,
+        "p95": 5511,
+        "max": 5511
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "T01-add-ru-simple",
+      "round": 1,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Добавь кофе 250 рублей",
+      "status": 200,
+      "latencyMs": 2712,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **кофе** в категорию «Продукты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3133,
+              "name": "Кофе",
+              "qty": 1,
+              "total": 250,
+              "category": "Продукты",
+              "date": "2026-12-11T08:12:50.184Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "коф",
+          "matched": "Кофе",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Кофе",
+            "qty": 1,
+            "totalRub": 250,
+            "category": "Продукты",
+            "date": "2026-12-11T08:12:50.184Z"
+          },
+          "expectedRub": 250
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T02-add-ru-qty",
+      "round": 1,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Купил 2 энергетика по 120",
+      "status": 200,
+      "latencyMs": 1189,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **2 энергетика** в категорию «Продукты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3134,
+              "name": "Энергетик",
+              "qty": 2,
+              "total": 240,
+              "category": "Продукты",
+              "date": "2026-12-11T08:12:51.390Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "энерг",
+          "matched": "Энергетик",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Энергетик",
+            "qty": 2,
+            "totalRub": 240,
+            "category": "Продукты",
+            "date": "2026-12-11T08:12:51.390Z"
+          },
+          "expectedRub": 240
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T03-add-en-usd",
+      "round": 1,
+      "kind": "add",
+      "locale": "en",
+      "prompt": "Add a taxi ride for 15 dollars",
+      "status": 200,
+      "latencyMs": 834,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Adding **taxi ride** for 15 USD to **Транспорт**...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3135,
+              "name": "Taxi ride",
+              "qty": 1,
+              "total": 1235.88,
+              "category": "Транспорт",
+              "date": "2026-12-11T08:12:52.244Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "taxi",
+          "matched": "Taxi ride",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Taxi ride",
+            "qty": 1,
+            "totalRub": 1235.88,
+            "category": "Транспорт",
+            "date": "2026-12-11T08:12:52.244Z"
+          },
+          "expectedRub": 1235.88
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T04-add-en-multi",
+      "round": 1,
+      "kind": "add",
+      "locale": "en",
+      "prompt": "Log lunch 12.50 and a bus ticket 1.20",
+      "status": 200,
+      "latencyMs": 1849,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Adding your expenses:\n• **Lunch** — 12.50\n• **Bus ticket** — 1.20",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3136,
+              "name": "Lunch",
+              "qty": 1,
+              "total": 340.71,
+              "category": "Продукты",
+              "date": "2026-12-11T08:12:54.100Z"
+            },
+            {
+              "id": 3137,
+              "name": "Bus ticket",
+              "qty": 1,
+              "total": 32.71,
+              "category": "Транспорт",
+              "date": "2026-12-11T08:12:54.119Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "lunch",
+          "matched": "Lunch",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Lunch",
+            "qty": 1,
+            "totalRub": 340.71,
+            "category": "Продукты",
+            "date": "2026-12-11T08:12:54.100Z"
+          },
+          "expectedRub": 340.71
+        },
+        {
+          "expected": "bus",
+          "matched": "Bus ticket",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Bus ticket",
+            "qty": 1,
+            "totalRub": 32.71,
+            "category": "Транспорт",
+            "date": "2026-12-11T08:12:54.119Z"
+          },
+          "expectedRub": 32.71
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T05-add-ru-category",
+      "round": 1,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Добавь молоко за 3 BYN в категорию Продукты",
+      "status": 200,
+      "latencyMs": 1161,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **молоко** в категорию **Продукты**...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3138,
+              "name": "молоко",
+              "qty": 1,
+              "total": 81.77,
+              "category": "Продукты",
+              "date": "2026-12-11T08:12:55.295Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "молок",
+          "matched": "молоко",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "молоко",
+            "qty": 1,
+            "totalRub": 81.77,
+            "category": "Продукты",
+            "date": "2026-12-11T08:12:55.295Z"
+          },
+          "expectedRub": 81.77
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T06-delete-ru-last",
+      "round": 1,
+      "kind": "delete",
+      "locale": "ru",
+      "prompt": "Удали последнюю трату",
+      "status": 200,
+      "latencyMs": 716,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Удаляю последнюю трату: **Такси** (#3141)",
+      "actions": [
+        {
+          "type": "deleted",
+          "items": [
+            {
+              "id": 3141,
+              "name": "Такси",
+              "qty": 1,
+              "total": 320,
+              "category": null,
+              "date": "2026-12-11T08:12:55.388Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T07-delete-en-name",
+      "round": 1,
+      "kind": "delete",
+      "locale": "en",
+      "prompt": "Delete the cinema ticket",
+      "status": 200,
+      "latencyMs": 895,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Deleting **Cinema ticket** (#3143)...",
+      "actions": [
+        {
+          "type": "deleted",
+          "items": [
+            {
+              "id": 3143,
+              "name": "Cinema ticket",
+              "qty": 1,
+              "total": 450,
+              "category": null,
+              "date": "2026-12-11T08:12:56.181Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T08-delete-ru-multi-confirm",
+      "round": 1,
+      "kind": "pending_delete",
+      "locale": "ru",
+      "prompt": "Удали все траты на такси",
+      "status": 200,
+      "latencyMs": 5527,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Удаляю поездки на **такси**...",
+      "actions": [
+        {
+          "type": "pending_delete",
+          "items": [
+            {
+              "id": 3145,
+              "name": "Такси до работы",
+              "qty": 1,
+              "total": 320,
+              "category": null,
+              "date": "2026-12-11T08:12:57.146Z"
+            },
+            {
+              "id": 3147,
+              "name": "Такси домой",
+              "qty": 1,
+              "total": 410,
+              "category": null,
+              "date": "2026-12-11T08:12:57.189Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T09-delete-ru-missing",
+      "round": 1,
+      "kind": "delete_none",
+      "locale": "ru",
+      "prompt": "Удали трату на авиабилет",
+      "status": 200,
+      "latencyMs": 664,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "В списке последних трат авиабилета нет. Я не могу найти такую запись для удаления.",
+      "actions": []
+    },
+    {
+      "id": "T10-answer-ru-sum",
+      "round": 1,
+      "kind": "answer",
+      "locale": "ru",
+      "prompt": "Сколько всего я потратил на кофе?",
+      "status": 200,
+      "latencyMs": 806,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Вы потратили на кофе **350 ₽** (две покупки по 200 ₽ и 150 ₽).",
+      "actions": []
+    },
+    {
+      "id": "T11-answer-en-max",
+      "round": 1,
+      "kind": "answer",
+      "locale": "en",
+      "prompt": "What was my most expensive purchase?",
+      "status": 200,
+      "latencyMs": 774,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Your most expensive recent purchase was **Headphones** for **3990.00 ₽**.",
+      "actions": []
+    },
+    {
+      "id": "T12-noop-ru-chat",
+      "round": 1,
+      "kind": "noop",
+      "locale": "ru",
+      "prompt": "Привет! Что ты умеешь?",
+      "status": 200,
+      "latencyMs": 2230,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Привет! Я **FORGE//AI**. Я помогаю тебе управлять финансами в COST//FORGE:\n\n• **Распознаю чеки**: присылай фото или текст, и я разнесу покупки по позициям.\n• **Быстрый ввод**: просто напиши «Кофе 250р» или «Купил игру в Steam за 1500», и я добавлю это в «Траты».\n• **Управление**: могу удалить ошибочную запись или ответить на вопросы по твоим последним расходам.\n\nПомни, что всё, что имеет срок годности или дату истечения, нужно отслеживать в разделе **«Сроки»**.",
+      "actions": []
+    },
+    {
+      "id": "R1-grocery-ru-rub",
+      "round": 1,
+      "kind": "receipt",
+      "locale": "ru",
+      "prompt": "Распознай чек и добавь позиции",
+      "status": 200,
+      "latencyMs": 3197,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Обрабатываю чек из **ООО ВЕЧЕРНИЙ РЫНОК** от 08.12.2026:\n\n• Молоко 3.2% 1л — 2 × 89.90 = 179.80\n• Хлеб Бородинский — 1 × 54.00 = 54.00\n• Бананы весовые — 1 × 109.65 = 109.65\n• Сыр Российский 200г — 1 × 349.00 = 349.00\n\n**Итого: 692.45 ₽**\n\nДобавляю в «Траты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3156,
+              "name": "Молоко 3.2% 1л",
+              "qty": 2,
+              "total": 179.8,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3157,
+              "name": "Хлеб Бородинский",
+              "qty": 1,
+              "total": 54,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3158,
+              "name": "Бананы весовые",
+              "qty": 1,
+              "total": 109.65,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3159,
+              "name": "Сыр Российский 200г",
+              "qty": 1,
+              "total": 349,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "молок",
+          "matched": "Молоко 3.2% 1л",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Молоко 3.2% 1л",
+            "qty": 2,
+            "totalRub": 179.8,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 179.8
+        },
+        {
+          "expected": "хлеб",
+          "matched": "Хлеб Бородинский",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Хлеб Бородинский",
+            "qty": 1,
+            "totalRub": 54,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 54
+        },
+        {
+          "expected": "банан",
+          "matched": "Бананы весовые",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Бананы весовые",
+            "qty": 1,
+            "totalRub": 109.65,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 109.65
+        },
+        {
+          "expected": "сыр",
+          "matched": "Сыр Российский 200г",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Сыр Российский 200г",
+            "qty": 1,
+            "totalRub": 349,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 349
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "R2-cafe-en-usd",
+      "round": 1,
+      "kind": "receipt",
+      "locale": "en",
+      "prompt": "Parse this receipt and add the items",
+      "status": 200,
+      "latencyMs": 3822,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Processing receipt from **BREW LAB COFFEE** (2026-12-09):\n• Latte 12oz — 2 × 4.50 = 9.00\n• Butter Croissant — 1 × 3.25 = 3.25\n• Bottled Water — 1 × 1.75 = 1.75\n**Total: 14.00 USD**",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3160,
+              "name": "Latte 12oz",
+              "qty": 2,
+              "total": 741.52,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            },
+            {
+              "id": 3161,
+              "name": "Butter Croissant",
+              "qty": 1,
+              "total": 267.77,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            },
+            {
+              "id": 3162,
+              "name": "Bottled Water",
+              "qty": 1,
+              "total": 144.19,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "latte",
+          "matched": "Latte 12oz",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Latte 12oz",
+            "qty": 2,
+            "totalRub": 741.52,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 741.53
+        },
+        {
+          "expected": "croissant",
+          "matched": "Butter Croissant",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Butter Croissant",
+            "qty": 1,
+            "totalRub": 267.77,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 267.77
+        },
+        {
+          "expected": "water",
+          "matched": "Bottled Water",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Bottled Water",
+            "qty": 1,
+            "totalRub": 144.19,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 144.19
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "R3-pharmacy-ru-byn-discount",
+      "round": 1,
+      "kind": "receipt",
+      "locale": "ru",
+      "prompt": "Добавь покупки из этого чека",
+      "status": 200,
+      "latencyMs": 3758,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю покупки из **АПТЕКА ЗДОРОВЬЕ ПЛЮС** от 10.12.2026:\n• Ибупрофен 200мг N20 — 1 × 7.80 = 7.80\n• Пластырь бактерицидный — 2 × 2.00 = 4.00\n• Витамин C 500мг — 1 × 9.90 = 9.90\n\n**Итого: 21.70 BYN**",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3163,
+              "name": "Ибупрофен 200мг N20",
+              "qty": 1,
+              "total": 212.6,
+              "category": "Здоровье",
+              "date": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "id": 3164,
+              "name": "Пластырь бактерицидный",
+              "qty": 2,
+              "total": 109.02,
+              "category": "Здоровье",
+              "date": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "id": 3165,
+              "name": "Витамин C 500мг",
+              "qty": 1,
+              "total": 269.84,
+              "category": "Здоровье",
+              "date": "2026-12-10T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": [
+            "Здоровье"
+          ]
+        }
+      ],
+      "items": [
+        {
+          "expected": "ибупрофен",
+          "matched": "Ибупрофен 200мг N20",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Ибупрофен 200мг N20",
+            "qty": 1,
+            "totalRub": 212.6,
+            "category": "Здоровье",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 212.6
+        },
+        {
+          "expected": "пластыр",
+          "matched": "Пластырь бактерицидный",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Пластырь бактерицидный",
+            "qty": 2,
+            "totalRub": 109.02,
+            "category": "Здоровье",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 109.03
+        },
+        {
+          "expected": "витамин",
+          "matched": "Витамин C 500мг",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Витамин C 500мг",
+            "qty": 1,
+            "totalRub": 269.84,
+            "category": "Здоровье",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 269.84
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T01-add-ru-simple",
+      "round": 2,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Добавь кофе 250 рублей",
+      "status": 200,
+      "latencyMs": 1187,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **кофе** в категорию «Продукты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3166,
+              "name": "Кофе",
+              "qty": 1,
+              "total": 250,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:19.562Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "коф",
+          "matched": "Кофе",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Кофе",
+            "qty": 1,
+            "totalRub": 250,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:19.562Z"
+          },
+          "expectedRub": 250
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T02-add-ru-qty",
+      "round": 2,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Купил 2 энергетика по 120",
+      "status": 200,
+      "latencyMs": 1284,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **2 энергетика** в категорию «Продукты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3167,
+              "name": "Энергетик",
+              "qty": 2,
+              "total": 240,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:20.855Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "энерг",
+          "matched": "Энергетик",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Энергетик",
+            "qty": 2,
+            "totalRub": 240,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:20.855Z"
+          },
+          "expectedRub": 240
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T03-add-en-usd",
+      "round": 2,
+      "kind": "add",
+      "locale": "en",
+      "prompt": "Add a taxi ride for 15 dollars",
+      "status": 200,
+      "latencyMs": 2834,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Adding **taxi ride** for **15 USD** to **Expenses**...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3168,
+              "name": "Taxi ride",
+              "qty": 1,
+              "total": 1235.88,
+              "category": "Транспорт",
+              "date": "2026-12-11T08:13:23.701Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "taxi",
+          "matched": "Taxi ride",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Taxi ride",
+            "qty": 1,
+            "totalRub": 1235.88,
+            "category": "Транспорт",
+            "date": "2026-12-11T08:13:23.701Z"
+          },
+          "expectedRub": 1235.88
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T04-add-en-multi",
+      "round": 2,
+      "kind": "add",
+      "locale": "en",
+      "prompt": "Log lunch 12.50 and a bus ticket 1.20",
+      "status": 200,
+      "latencyMs": 1833,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Adding your expenses:\n• **Lunch** — 12.50\n• **Bus ticket** — 1.20",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3169,
+              "name": "Lunch",
+              "qty": 1,
+              "total": 340.71,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:25.551Z"
+            },
+            {
+              "id": 3170,
+              "name": "Bus ticket",
+              "qty": 1,
+              "total": 32.71,
+              "category": "Транспорт",
+              "date": "2026-12-11T08:13:25.559Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "lunch",
+          "matched": "Lunch",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Lunch",
+            "qty": 1,
+            "totalRub": 340.71,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:25.551Z"
+          },
+          "expectedRub": 340.71
+        },
+        {
+          "expected": "bus",
+          "matched": "Bus ticket",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Bus ticket",
+            "qty": 1,
+            "totalRub": 32.71,
+            "category": "Транспорт",
+            "date": "2026-12-11T08:13:25.559Z"
+          },
+          "expectedRub": 32.71
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T05-add-ru-category",
+      "round": 2,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Добавь молоко за 3 BYN в категорию Продукты",
+      "status": 200,
+      "latencyMs": 1299,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **молоко** в категорию **Продукты**...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3171,
+              "name": "молоко",
+              "qty": 1,
+              "total": 81.77,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:26.863Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "молок",
+          "matched": "молоко",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "молоко",
+            "qty": 1,
+            "totalRub": 81.77,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:26.863Z"
+          },
+          "expectedRub": 81.77
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T06-delete-ru-last",
+      "round": 2,
+      "kind": "delete",
+      "locale": "ru",
+      "prompt": "Удали последнюю трату",
+      "status": 200,
+      "latencyMs": 718,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Удаляю последнюю трату: **Такси** (#3174)",
+      "actions": [
+        {
+          "type": "deleted",
+          "items": [
+            {
+              "id": 3174,
+              "name": "Такси",
+              "qty": 1,
+              "total": 320,
+              "category": null,
+              "date": "2026-12-11T08:13:26.925Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T07-delete-en-name",
+      "round": 2,
+      "kind": "delete",
+      "locale": "en",
+      "prompt": "Delete the cinema ticket",
+      "status": 200,
+      "latencyMs": 670,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Deleting **Cinema ticket**...",
+      "actions": [
+        {
+          "type": "deleted",
+          "items": [
+            {
+              "id": 3176,
+              "name": "Cinema ticket",
+              "qty": 1,
+              "total": 450,
+              "category": null,
+              "date": "2026-12-11T08:13:27.694Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T08-delete-ru-multi-confirm",
+      "round": 2,
+      "kind": "pending_delete",
+      "locale": "ru",
+      "prompt": "Удали все траты на такси",
+      "status": 200,
+      "latencyMs": 705,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Удаляю поездки на **такси**...",
+      "actions": [
+        {
+          "type": "pending_delete",
+          "items": [
+            {
+              "id": 3178,
+              "name": "Такси до работы",
+              "qty": 1,
+              "total": 320,
+              "category": null,
+              "date": "2026-12-11T08:13:28.417Z"
+            },
+            {
+              "id": 3180,
+              "name": "Такси домой",
+              "qty": 1,
+              "total": 410,
+              "category": null,
+              "date": "2026-12-11T08:13:28.454Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T09-delete-ru-missing",
+      "round": 2,
+      "kind": "delete_none",
+      "locale": "ru",
+      "prompt": "Удали трату на авиабилет",
+      "status": 200,
+      "latencyMs": 711,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "В списке последних трат не найдено записи об авиабилете. Я не могу его удалить.",
+      "actions": []
+    },
+    {
+      "id": "T10-answer-ru-sum",
+      "round": 2,
+      "kind": "answer",
+      "locale": "ru",
+      "prompt": "Сколько всего я потратил на кофе?",
+      "status": 200,
+      "latencyMs": 865,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Всего на **Кофе** потрачено **350.00 ₽** (две покупки по 200.00 ₽ и 150.00 ₽).",
+      "actions": []
+    },
+    {
+      "id": "T11-answer-en-max",
+      "round": 2,
+      "kind": "answer",
+      "locale": "en",
+      "prompt": "What was my most expensive purchase?",
+      "status": 200,
+      "latencyMs": 677,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Your most expensive recent purchase was **Headphones** for **3990.00 ₽**.",
+      "actions": []
+    },
+    {
+      "id": "T12-noop-ru-chat",
+      "round": 2,
+      "kind": "noop",
+      "locale": "ru",
+      "prompt": "Привет! Что ты умеешь?",
+      "status": 200,
+      "latencyMs": 2043,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Привет! Я **FORGE//AI**. Я помогаю управлять твоими финансами в COST//FORGE:\n\n• **Распознаю чеки**: присылай фото или текст — я разберу товары по позициям и добавлю в «Траты».\n• **Быстрый ввод**: просто напиши «Кофе 250р» или «Купил мышь за 1500 в Электронике».\n• **Удаление**: могу стереть ошибочно введенные записи.\n• **Анализ**: отвечу на вопросы по твоим последним расходам.\n\nПомни: всё, что имеет срок годности или дату окончания, добавляй в раздел **«Сроки»** через интерфейс приложения.",
+      "actions": []
+    },
+    {
+      "id": "R1-grocery-ru-rub",
+      "round": 2,
+      "kind": "receipt",
+      "locale": "ru",
+      "prompt": "Распознай чек и добавь позиции",
+      "status": 200,
+      "latencyMs": 5511,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Обрабатываю чек из **ООО ВЕЧЕРНИЙ РЫНОК** от 08.12.2026:\n• Молоко 3.2% 1л — 2 × 89.90 = 179.80\n• Хлеб Бородинский — 1 × 54.00 = 54.00\n• Бананы весовые — 1 × 109.65 = 109.65\n• Сыр Российский 200г — 1 × 349.00 = 349.00\n\n**Итого: 692.45 ₽**\n\nДобавляю в «Траты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3189,
+              "name": "Молоко 3.2% 1л",
+              "qty": 2,
+              "total": 179.8,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3190,
+              "name": "Хлеб Бородинский",
+              "qty": 1,
+              "total": 54,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3191,
+              "name": "Бананы весовые",
+              "qty": 1,
+              "total": 109.65,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3192,
+              "name": "Сыр Российский 200г",
+              "qty": 1,
+              "total": 349,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "молок",
+          "matched": "Молоко 3.2% 1л",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Молоко 3.2% 1л",
+            "qty": 2,
+            "totalRub": 179.8,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 179.8
+        },
+        {
+          "expected": "хлеб",
+          "matched": "Хлеб Бородинский",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Хлеб Бородинский",
+            "qty": 1,
+            "totalRub": 54,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 54
+        },
+        {
+          "expected": "банан",
+          "matched": "Бананы весовые",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Бананы весовые",
+            "qty": 1,
+            "totalRub": 109.65,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 109.65
+        },
+        {
+          "expected": "сыр",
+          "matched": "Сыр Российский 200г",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Сыр Российский 200г",
+            "qty": 1,
+            "totalRub": 349,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 349
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "R2-cafe-en-usd",
+      "round": 2,
+      "kind": "receipt",
+      "locale": "en",
+      "prompt": "Parse this receipt and add the items",
+      "status": 200,
+      "latencyMs": 3540,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Processing receipt from **BREW LAB COFFEE** (2026-12-09):\n• Latte 12oz — 2 × 4.50 = 9.00\n• Butter Croissant — 1 × 3.25 = 3.25\n• Bottled Water — 1 × 1.75 = 1.75\n**Total: 14.00 USD**",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3193,
+              "name": "Latte 12oz",
+              "qty": 2,
+              "total": 741.52,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            },
+            {
+              "id": 3194,
+              "name": "Butter Croissant",
+              "qty": 1,
+              "total": 267.77,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            },
+            {
+              "id": 3195,
+              "name": "Bottled Water",
+              "qty": 1,
+              "total": 144.19,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "latte",
+          "matched": "Latte 12oz",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Latte 12oz",
+            "qty": 2,
+            "totalRub": 741.52,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 741.53
+        },
+        {
+          "expected": "croissant",
+          "matched": "Butter Croissant",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Butter Croissant",
+            "qty": 1,
+            "totalRub": 267.77,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 267.77
+        },
+        {
+          "expected": "water",
+          "matched": "Bottled Water",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Bottled Water",
+            "qty": 1,
+            "totalRub": 144.19,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 144.19
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "R3-pharmacy-ru-byn-discount",
+      "round": 2,
+      "kind": "receipt",
+      "locale": "ru",
+      "prompt": "Добавь покупки из этого чека",
+      "status": 200,
+      "latencyMs": 3623,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю покупки из **АПТЕКА ЗДОРОВЬЕ ПЛЮС** от 10.12.2026:\n\n• Ибупрофен 200мг N20 — 1 × 7.80 = 7.80\n• Пластырь бактерицидный — 2 × 2.00 = 4.00\n• Витамин C 500мг — 1 × 9.90 = 9.90\n\n**Итого: 21.70 BYN**",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3196,
+              "name": "Ибупрофен 200мг N20",
+              "qty": 1,
+              "total": 212.6,
+              "category": "Аптека",
+              "date": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "id": 3197,
+              "name": "Пластырь бактерицидный",
+              "qty": 2,
+              "total": 109.02,
+              "category": "Аптека",
+              "date": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "id": 3198,
+              "name": "Витамин C 500мг",
+              "qty": 1,
+              "total": 269.84,
+              "category": "Аптека",
+              "date": "2026-12-10T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": [
+            "Аптека"
+          ]
+        }
+      ],
+      "items": [
+        {
+          "expected": "ибупрофен",
+          "matched": "Ибупрофен 200мг N20",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Ибупрофен 200мг N20",
+            "qty": 1,
+            "totalRub": 212.6,
+            "category": "Аптека",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 212.6
+        },
+        {
+          "expected": "пластыр",
+          "matched": "Пластырь бактерицидный",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Пластырь бактерицидный",
+            "qty": 2,
+            "totalRub": 109.02,
+            "category": "Аптека",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 109.03
+        },
+        {
+          "expected": "витамин",
+          "matched": "Витамин C 500мг",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Витамин C 500мг",
+            "qty": 1,
+            "totalRub": 269.84,
+            "category": "Аптека",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 269.84
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T01-add-ru-simple",
+      "round": 3,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Добавь кофе 250 рублей",
+      "status": 200,
+      "latencyMs": 1098,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **кофе** в категорию «Продукты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3199,
+              "name": "Кофе",
+              "qty": 1,
+              "total": 250,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:47.475Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "коф",
+          "matched": "Кофе",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Кофе",
+            "qty": 1,
+            "totalRub": 250,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:47.475Z"
+          },
+          "expectedRub": 250
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T02-add-ru-qty",
+      "round": 3,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Купил 2 энергетика по 120",
+      "status": 200,
+      "latencyMs": 1200,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **2 энергетика** в категорию «Продукты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3200,
+              "name": "Энергетик",
+              "qty": 2,
+              "total": 240,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:48.696Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "энерг",
+          "matched": "Энергетик",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Энергетик",
+            "qty": 2,
+            "totalRub": 240,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:48.696Z"
+          },
+          "expectedRub": 240
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T03-add-en-usd",
+      "round": 3,
+      "kind": "add",
+      "locale": "en",
+      "prompt": "Add a taxi ride for 15 dollars",
+      "status": 200,
+      "latencyMs": 1366,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Adding **taxi ride** for **15 USD** to **Транспорт**...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3201,
+              "name": "Taxi ride",
+              "qty": 1,
+              "total": 1235.88,
+              "category": "Транспорт",
+              "date": "2026-12-11T08:13:50.077Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "taxi",
+          "matched": "Taxi ride",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Taxi ride",
+            "qty": 1,
+            "totalRub": 1235.88,
+            "category": "Транспорт",
+            "date": "2026-12-11T08:13:50.077Z"
+          },
+          "expectedRub": 1235.88
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T04-add-en-multi",
+      "round": 3,
+      "kind": "add",
+      "locale": "en",
+      "prompt": "Log lunch 12.50 and a bus ticket 1.20",
+      "status": 200,
+      "latencyMs": 1813,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Adding your expenses:\n• **Lunch** — 12.50\n• **Bus ticket** — 1.20",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3202,
+              "name": "Lunch",
+              "qty": 1,
+              "total": 340.71,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:51.898Z"
+            },
+            {
+              "id": 3203,
+              "name": "Bus ticket",
+              "qty": 1,
+              "total": 32.71,
+              "category": "Транспорт",
+              "date": "2026-12-11T08:13:51.909Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "lunch",
+          "matched": "Lunch",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Lunch",
+            "qty": 1,
+            "totalRub": 340.71,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:51.898Z"
+          },
+          "expectedRub": 340.71
+        },
+        {
+          "expected": "bus",
+          "matched": "Bus ticket",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "Bus ticket",
+            "qty": 1,
+            "totalRub": 32.71,
+            "category": "Транспорт",
+            "date": "2026-12-11T08:13:51.909Z"
+          },
+          "expectedRub": 32.71
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T05-add-ru-category",
+      "round": 3,
+      "kind": "add",
+      "locale": "ru",
+      "prompt": "Добавь молоко за 3 BYN в категорию Продукты",
+      "status": 200,
+      "latencyMs": 1460,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Добавляю **молоко** в категорию **Продукты**...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3204,
+              "name": "молоко",
+              "qty": 1,
+              "total": 81.77,
+              "category": "Продукты",
+              "date": "2026-12-11T08:13:53.375Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "молок",
+          "matched": "молоко",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": null,
+          "actual": {
+            "name": "молоко",
+            "qty": 1,
+            "totalRub": 81.77,
+            "category": "Продукты",
+            "date": "2026-12-11T08:13:53.375Z"
+          },
+          "expectedRub": 81.77
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "T06-delete-ru-last",
+      "round": 3,
+      "kind": "delete",
+      "locale": "ru",
+      "prompt": "Удали последнюю трату",
+      "status": 200,
+      "latencyMs": 1001,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Удаляю последнюю трату: **Такси** (#3207)",
+      "actions": [
+        {
+          "type": "deleted",
+          "items": [
+            {
+              "id": 3207,
+              "name": "Такси",
+              "qty": 1,
+              "total": 320,
+              "category": null,
+              "date": "2026-12-11T08:13:53.449Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T07-delete-en-name",
+      "round": 3,
+      "kind": "delete",
+      "locale": "en",
+      "prompt": "Delete the cinema ticket",
+      "status": 200,
+      "latencyMs": 618,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Deleting **Cinema ticket**...",
+      "actions": [
+        {
+          "type": "deleted",
+          "items": [
+            {
+              "id": 3209,
+              "name": "Cinema ticket",
+              "qty": 1,
+              "total": 450,
+              "category": null,
+              "date": "2026-12-11T08:13:54.502Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T08-delete-ru-multi-confirm",
+      "round": 3,
+      "kind": "pending_delete",
+      "locale": "ru",
+      "prompt": "Удали все траты на такси",
+      "status": 200,
+      "latencyMs": 878,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Удаляю поездки на **такси**...",
+      "actions": [
+        {
+          "type": "pending_delete",
+          "items": [
+            {
+              "id": 3211,
+              "name": "Такси до работы",
+              "qty": 1,
+              "total": 320,
+              "category": null,
+              "date": "2026-12-11T08:13:55.172Z"
+            },
+            {
+              "id": 3213,
+              "name": "Такси домой",
+              "qty": 1,
+              "total": 410,
+              "category": null,
+              "date": "2026-12-11T08:13:55.200Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T09-delete-ru-missing",
+      "round": 3,
+      "kind": "delete_none",
+      "locale": "ru",
+      "prompt": "Удали трату на авиабилет",
+      "status": 200,
+      "latencyMs": 628,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "В списке последних трат не найдено записи об авиабилете. Я не могу его удалить.",
+      "actions": []
+    },
+    {
+      "id": "T10-answer-ru-sum",
+      "round": 3,
+      "kind": "answer",
+      "locale": "ru",
+      "prompt": "Сколько всего я потратил на кофе?",
+      "status": 200,
+      "latencyMs": 3118,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Вы потратили на кофе **350 ₽** (две покупки по 200 ₽ и 150 ₽).",
+      "actions": []
+    },
+    {
+      "id": "T11-answer-en-max",
+      "round": 3,
+      "kind": "answer",
+      "locale": "en",
+      "prompt": "What was my most expensive purchase?",
+      "status": 200,
+      "latencyMs": 2072,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Your most expensive recent purchase was **Headphones** for **3990.00 ₽**.",
+      "actions": []
+    },
+    {
+      "id": "T12-noop-ru-chat",
+      "round": 3,
+      "kind": "noop",
+      "locale": "ru",
+      "prompt": "Привет! Что ты умеешь?",
+      "status": 200,
+      "latencyMs": 2022,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Привет! Я **FORGE//AI**. Я помогаю тебе управлять финансами в COST//FORGE:\n\n• **Распознаю чеки**: присылай фото или текст, и я разнесу товары по категориям.\n• **Быстрый ввод**: просто напиши «Кофе 250р» или «Купил игру в Steam за 1000р».\n• **Управление**: могу удалить ошибочную запись или ответить на вопросы по твоим последним тратам.\n\nВсе данные попадают в раздел **«Траты»**. Если покупке назначен срок годности или подписка, ты можешь перенести её в **«Сроки»** вручную на соответствующей странице.",
+      "actions": []
+    },
+    {
+      "id": "R1-grocery-ru-rub",
+      "round": 3,
+      "kind": "receipt",
+      "locale": "ru",
+      "prompt": "Распознай чек и добавь позиции",
+      "status": 200,
+      "latencyMs": 5218,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Обрабатываю чек из **ООО ВЕЧЕРНИЙ РЫНОК** от 08.12.2026:\n\n• Молоко 3.2% 1л — 2 × 89.90 = 179.80\n• Хлеб Бородинский — 1 × 54.00 = 54.00\n• Бананы весовые — 1 × 109.65 = 109.65\n• Сыр Российский 200г — 1 × 349.00 = 349.00\n\n**Итого: 692.45 ₽**\n\nДобавляю в «Траты»...",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3222,
+              "name": "Молоко 3.2% 1л",
+              "qty": 2,
+              "total": 179.8,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3223,
+              "name": "Хлеб Бородинский",
+              "qty": 1,
+              "total": 54,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3224,
+              "name": "Бананы весовые",
+              "qty": 1,
+              "total": 109.65,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            },
+            {
+              "id": 3225,
+              "name": "Сыр Российский 200г",
+              "qty": 1,
+              "total": 349,
+              "category": "Продукты",
+              "date": "2026-12-08T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "молок",
+          "matched": "Молоко 3.2% 1л",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Молоко 3.2% 1л",
+            "qty": 2,
+            "totalRub": 179.8,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 179.8
+        },
+        {
+          "expected": "хлеб",
+          "matched": "Хлеб Бородинский",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Хлеб Бородинский",
+            "qty": 1,
+            "totalRub": 54,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 54
+        },
+        {
+          "expected": "банан",
+          "matched": "Бананы весовые",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Бананы весовые",
+            "qty": 1,
+            "totalRub": 109.65,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 109.65
+        },
+        {
+          "expected": "сыр",
+          "matched": "Сыр Российский 200г",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Сыр Российский 200г",
+            "qty": 1,
+            "totalRub": 349,
+            "category": "Продукты",
+            "date": "2026-12-08T09:00:00.000Z"
+          },
+          "expectedRub": 349
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "R2-cafe-en-usd",
+      "round": 3,
+      "kind": "receipt",
+      "locale": "en",
+      "prompt": "Parse this receipt and add the items",
+      "status": 200,
+      "latencyMs": 4288,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Processing receipt from **BREW LAB COFFEE** (2026-12-09):\n• Latte 12oz — 2 × 4.50 = 9.00\n• Butter Croissant — 1 × 3.25 = 3.25\n• Bottled Water — 1 × 1.75 = 1.75\n**Total: 14.00 USD**",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3226,
+              "name": "Latte 12oz",
+              "qty": 2,
+              "total": 741.52,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            },
+            {
+              "id": 3227,
+              "name": "Butter Croissant",
+              "qty": 1,
+              "total": 267.77,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            },
+            {
+              "id": 3228,
+              "name": "Bottled Water",
+              "qty": 1,
+              "total": 144.19,
+              "category": "Продукты",
+              "date": "2026-12-09T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": []
+        }
+      ],
+      "items": [
+        {
+          "expected": "latte",
+          "matched": "Latte 12oz",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Latte 12oz",
+            "qty": 2,
+            "totalRub": 741.52,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 741.53
+        },
+        {
+          "expected": "croissant",
+          "matched": "Butter Croissant",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Butter Croissant",
+            "qty": 1,
+            "totalRub": 267.77,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 267.77
+        },
+        {
+          "expected": "water",
+          "matched": "Bottled Water",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Bottled Water",
+            "qty": 1,
+            "totalRub": 144.19,
+            "category": "Продукты",
+            "date": "2026-12-09T09:00:00.000Z"
+          },
+          "expectedRub": 144.19
+        }
+      ],
+      "extraItems": 0
+    },
+    {
+      "id": "R3-pharmacy-ru-byn-discount",
+      "round": 3,
+      "kind": "receipt",
+      "locale": "ru",
+      "prompt": "Добавь покупки из этого чека",
+      "status": 200,
+      "latencyMs": 3390,
+      "callOk": true,
+      "intentOk": true,
+      "pass": true,
+      "notes": [],
+      "model": "gemma-4-31b-it",
+      "reply": "Обрабатываю чек из **АПТЕКА ЗДОРОВЬЕ ПЛЮС** от 10.12.2026:\n• Ибупрофен 200мг N20 — 1 × 7.80 = 7.80\n• Пластырь бактерицидный — 2 × 2.00 = 4.00 (с учетом скидки)\n• Витамин C 500мг — 1 × 9.90 = 9.90\n**Итого: 21.70 BYN**",
+      "actions": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "id": 3229,
+              "name": "Ибупрофен 200мг N20",
+              "qty": 1,
+              "total": 212.6,
+              "category": "Здоровье",
+              "date": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "id": 3230,
+              "name": "Пластырь бактерицидный",
+              "qty": 2,
+              "total": 109.02,
+              "category": "Здоровье",
+              "date": "2026-12-10T09:00:00.000Z"
+            },
+            {
+              "id": 3231,
+              "name": "Витамин C 500мг",
+              "qty": 1,
+              "total": 269.84,
+              "category": "Здоровье",
+              "date": "2026-12-10T09:00:00.000Z"
+            }
+          ],
+          "categoriesCreated": [
+            "Здоровье"
+          ]
+        }
+      ],
+      "items": [
+        {
+          "expected": "ибупрофен",
+          "matched": "Ибупрофен 200мг N20",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Ибупрофен 200мг N20",
+            "qty": 1,
+            "totalRub": 212.6,
+            "category": "Здоровье",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 212.6
+        },
+        {
+          "expected": "пластыр",
+          "matched": "Пластырь бактерицидный",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Пластырь бактерицидный",
+            "qty": 2,
+            "totalRub": 109.02,
+            "category": "Здоровье",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 109.03
+        },
+        {
+          "expected": "витамин",
+          "matched": "Витамин C 500мг",
+          "qtyOk": true,
+          "amountOk": true,
+          "categoryOk": true,
+          "dateOk": true,
+          "actual": {
+            "name": "Витамин C 500мг",
+            "qty": 1,
+            "totalRub": 269.84,
+            "category": "Здоровье",
+            "date": "2026-12-10T09:00:00.000Z"
+          },
+          "expectedRub": 269.84
+        }
+      ],
+      "extraItems": 0
+    }
+  ]
+}
