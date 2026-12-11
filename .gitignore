@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+.vercel
+.DS_Store
+backups/*.dump
+
+# Локальные скрипты с паролями/ключами и логи — не в Git
+start-api.ps1
+start-web.ps1
+*.log

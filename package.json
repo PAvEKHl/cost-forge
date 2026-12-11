@@ -1,0 +1,19 @@
+{
+  "name": "cost-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cyberpunk cost tracker — Next.js web + NestJS API + Prisma/PostgreSQL",
+  "scripts": {
+    "install:all": "npm --prefix apps/api install && npm --prefix apps/web install",
+    "db:up": "docker compose up -d db backup",
+    "db:down": "docker compose down",
+    "db:backup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup.ps1",
+    "db:restore": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/restore.ps1",
+    "prisma:generate": "npm --prefix apps/api run prisma:generate",
+    "prisma:migrate": "npm --prefix apps/api run prisma:migrate",
+    "prisma:seed": "npm --prefix apps/api run prisma:seed",
+    "dev:api": "npm --prefix apps/api run start:dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build"
+  }
+}

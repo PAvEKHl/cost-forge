@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: costforge-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: costforge
+      POSTGRES_PASSWORD: costforge
+      POSTGRES_DB: costforge
+    ports:
+      - "5434:5432"
+    volumes:
+      - costforge_pgdata:/var/lib/postgresql/data
+      - ./backups:/backups:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U costforge -d costforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # резервное копирование: pg_dump каждый час в ./backups (хранить 30 последних)
+  backup:
+    image: postgres:16-alpine
+    container_name: costforge-backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: costforge
+    volumes:
+      - ./backups:/backups
+    entrypoint: >
+      sh -c 'while true; do
+        ts=$$(date +%Y%m%d_%H%M%S);
+        pg_dump -h db -U costforge -d costforge -Fc -f /backups/auto_$${ts}.dump &&
+          echo "[backup] OK auto_$${ts}.dump";
+        ls -1t /backups/auto_*.dump 2>/dev/null | tail -n +31 | xargs -r rm -f;
+        sleep 3600;
+      done'
+
+volumes:
+  costforge_pgdata:

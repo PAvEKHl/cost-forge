@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")   // Supabase Transaction Pooler (6543, ?pgbouncer=true) — рантайм
+  directUrl = env("DIRECT_URL")     // прямое подключение (5432) — prisma migrate deploy
+}
+
+model User {
+  id         Int        @id @default(autoincrement())
+  clientId   String     @unique // анонимный ключ посетителя (localStorage)
+  name       String
+  email      String?
+  color      String     @default("#00f0ff")
+  source     String     @default("visitor") // visitor | system
+  lastSeenAt DateTime   @default(now())
+  createdAt  DateTime   @default(now())
+  archiveLimit Int? // лимит хранения архива продуктов (сколько самых свежих архивных хранить); null — без лимита
+  products   Product[]
+  expenses   Expense[]
+  snapshots  Snapshot[]
+  categories Category[]
+
+  @@map("users")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  color    String    @default("#00f0ff")
+  /// Владелец. null — встроенная (демо/сид) категория: видна всем, но не редактируется и не удаляется посетителями.
+  userId   Int?
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products Product[]
+  expenses Expense[]
+
+  // у каждого посетителя свои имена; уникальность встроенных (userId = null) держит код — NULL в индексе не конфликтует
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+model Product {
+  id         Int       @id @default(autoincrement())
+  name       String
+  price      Decimal   @db.Decimal(12, 2)
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  userId     Int?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  expenses   Expense[]
+  kind            String   @default("asset") // food | subscription | asset | своя строка (ведёт себя как food)
+  defaultHideDays Int? // УСТАРЕЛО: окно видимости убрано (архив — по сроку + ручное скрытие). Колонка не используется
+  periodDays      Int? // период обновления подписки (подсказка, обычно 30/365), дней
+  archivedAt      DateTime? // когда продукт ушёл в архив (срок истёк + 30 дн / скрыт вручную): вкладка АРХИВ показывает последние 180 дней, лимит архива режет по нему
+  hiddenManually  Boolean   @default(false) // скрыт кнопкой «СКРЫТЬ»: остаётся в архиве, пока не появится новая покупка
+  expiresAt       DateTime? // «активно до» самого продукта: действует, пока у продукта нет трат (потом — expiresAt последней траты). На уровне API обязателен
+  createdAt  DateTime  @default(now())
+
+  @@map("products")
+}
+
+model Expense {
+  id         Int       @id @default(autoincrement())
+  productId  Int?
+  product    Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  userId     Int?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  qty        Int       @default(1)
+  unitPrice  Decimal   @db.Decimal(12, 2)
+  total      Decimal   @db.Decimal(12, 2)
+  name       String? // название покупки (для трат без продукта)
+  note       String?
+  expiresAt     DateTime? // «активно до» / best-before этой партии (ручная правка карточки)
+  hideAfterDays Int? // УСТАРЕЛО: окно видимости убрано. Колонка не используется
+  date       DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  @@index([date])
+  @@map("expenses")
+}
+
+model Theme {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  colors    Json
+  isBuiltin Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("themes")
+}
+
+model ErrorLog {
+  id        Int      @id @default(autoincrement())
+  source    String   @default("web") // web | api | window
+  message   String
+  stack     String?
+  path      String? // страница или API-роут, где случилась ошибка
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("error_logs")
+}
+
+/// Снимок данных пользователя (его продукты + траты), gzip-сжатый JSON.
+/// Оптимизация против разрастания БД: сжатие + не чаще раза в день + хранятся последние 30.
+model Snapshot {
+  id            Int      @id @default(autoincrement())
+  userId        Int?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  label         String? // необязательная подпись снимка
+  productsCount Int      @default(0)
+  expensesCount Int      @default(0)
+  sizeBytes     Int      @default(0) // размер сжатого payload — для списка без распаковки
+  payload       Bytes // gzip(JSON { version, products[], expenses[] })
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("snapshots")
+}
