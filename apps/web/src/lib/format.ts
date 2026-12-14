@@ -34,6 +34,28 @@ function converted(n: number): number {
   return n * activeCurrency.rate;
 }
 
+/**
+ * Цена из базы (₽) → строка для поля ввода в активной валюте.
+ * Суммы меньше 0.01 не округляем до нуля, иначе поле не пройдёт проверку «> 0».
+ */
+export function priceToInput(rub: number): string {
+  const v = converted(rub);
+  return String(v >= 0.01 ? Math.round(v * 100) / 100 : Number(v.toPrecision(2)));
+}
+
+/**
+ * Введённая цена (в активной валюте) → ₽ для API. Не округляем: сервер умножает
+ * цену на количество, и округление до копейки исказило бы итог.
+ */
+export function priceFromInput(input: string): number {
+  return Number(input) / activeCurrency.rate;
+}
+
+/** Пользователь изменил цену, подставленную из базы? Если нет — её не отправляем, чтобы сумма не «плыла». */
+export function priceEdited(input: string, rub: number): boolean {
+  return Number(input) !== Number(priceToInput(rub));
+}
+
 export function money(n: number): string {
   return `${converted(n).toLocaleString(fmtLocale, { maximumFractionDigits: 2 })} ${activeCurrency.symbol}`;
 }

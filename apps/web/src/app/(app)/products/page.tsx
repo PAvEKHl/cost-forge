@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, ActiveProduct, Category, Paginated, Product } from '@/lib/api';
-import { fmtDate, money } from '@/lib/format';
+import { fmtDate, money, priceEdited, priceFromInput, priceToInput } from '@/lib/format';
 import { Panel } from '@/components/ui/Panel';
 import { PartsGuide } from '@/components/ui/PartsGuide';
 import { useI18n } from '@/lib/i18n';
@@ -96,6 +96,8 @@ export default function ProductsPage() {
 
   // форма (панель) — только правка существующего продукта; создание происходит из траты
   const [editingId, setEditingId] = useState<number | null>(null);
+  // исходная цена (₽) правимого продукта: неизменённую не отправляем
+  const [editPrice, setEditPrice] = useState(0);
   const [form, setForm] = useState({ name: '', price: '', categoryId: '' });
 
   // инлайн-редактирование в строке
@@ -545,7 +547,7 @@ export default function ProductsPage() {
       onlyNameRef.current?.focus();
       return;
     }
-    const price = Number(onlyForm.price);
+    const price = priceFromInput(onlyForm.price);
     if (!onlyForm.price.trim() || !Number.isFinite(price) || price <= 0) {
       setOnlyPriceError(true);
       toast(t('pr.errorNoPrice'), 'err');
@@ -599,9 +601,10 @@ export default function ProductsPage() {
   const beginEdit = (p: { id: number; name: string; price: number; categoryId: number | null }) => {
     // форма (панель) + инлайн-строка одновременно; правка шаблона трату не создаёт
     setEditingId(p.id);
-    setForm({ name: p.name, price: String(p.price), categoryId: p.categoryId ? String(p.categoryId) : '' });
+    setEditPrice(p.price);
+    setForm({ name: p.name, price: priceToInput(p.price), categoryId: p.categoryId ? String(p.categoryId) : '' });
     setRowEditId(p.id);
-    setRowDraft({ name: p.name, price: String(p.price), categoryId: p.categoryId ? String(p.categoryId) : '' });
+    setRowDraft({ name: p.name, price: priceToInput(p.price), categoryId: p.categoryId ? String(p.categoryId) : '' });
   };
 
   /** Правка с карточки: переключаем на «ВСЕ» и открываем форму там. */
@@ -634,7 +637,7 @@ export default function ProductsPage() {
     try {
       await api.patch(`/products/${editingId}`, {
         name: form.name.trim(),
-        price: Number(form.price),
+        price: priceEdited(form.price, editPrice) ? priceFromInput(form.price) : undefined,
         // пустая категория = снять категорию (null)
         categoryId: form.categoryId ? Number(form.categoryId) : null,
       });
@@ -656,7 +659,7 @@ export default function ProductsPage() {
     try {
       await api.patch(`/products/${rowEditId}`, {
         name: rowDraft.name.trim(),
-        price: Number(rowDraft.price),
+        price: priceEdited(rowDraft.price, editPrice) ? priceFromInput(rowDraft.price) : undefined,
         // пустая категория в инлайне = снять категорию
         categoryId: rowDraft.categoryId ? Number(rowDraft.categoryId) : null,
       });
@@ -1400,6 +1403,7 @@ export default function ProductsPage() {
                                 type="number"
                                 min="0.01"
                                 step="0.01"
+                                title={t('pr.pricePlaceholder', { cur: currencySymbol })}
                                 value={rowDraft.price}
                                 onChange={(e) => setRowDraft({ ...rowDraft, price: e.target.value })}
                                 onKeyDown={(e) => {

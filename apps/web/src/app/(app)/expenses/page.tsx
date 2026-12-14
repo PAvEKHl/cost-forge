@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, ActiveProduct, Category, Expense, Paginated, Product } from '@/lib/api';
-import { fmtDateTime, money } from '@/lib/format';
+import { fmtDateTime, money, priceEdited, priceFromInput, priceToInput } from '@/lib/format';
 import { useBriefing } from '@/components/Onboarding';
 import { useCurrency } from '@/lib/currency';
 import { Panel } from '@/components/ui/Panel';
@@ -69,6 +69,8 @@ export default function ExpensesPage() {
   const [editId, setEditId] = useState<number | null>(null);
   // у траты продукта «активно до» нельзя стереть (обязательное поле)
   const [editHasProduct, setEditHasProduct] = useState(false);
+  // исходные кол-во и цена (₽): неизменённые значения не отправляем
+  const [editOrigin, setEditOrigin] = useState({ qty: 1, unitPrice: 0 });
   const [editForm, setEditForm] = useState({
     qty: '1',
     unitPrice: '',
@@ -188,7 +190,7 @@ export default function ExpensesPage() {
     setForm((f) => ({
       ...f,
       productId: String(p.id),
-      unitPrice: String(p.price),
+      unitPrice: priceToInput(p.price),
       categoryId: p.categoryId && !f.categoryId ? String(p.categoryId) : f.categoryId,
       expiresAt: preset.expiresAt,
     }));
@@ -288,7 +290,7 @@ export default function ExpensesPage() {
       return;
     }
     const needsPrice = !(hasProduct && !hasNewName) || form.unitPrice.trim() !== '';
-    const priceNum = Number(form.unitPrice);
+    const priceNum = priceFromInput(form.unitPrice);
     if (needsPrice && (!form.unitPrice.trim() || !Number.isFinite(priceNum) || priceNum <= 0)) {
       toast(t('ex.errorPrice'), 'err');
       return;
@@ -324,11 +326,14 @@ export default function ExpensesPage() {
         }
       }
 
+      // цена шаблона не тронута — сервер возьмёт её из продукта сам, без двойного пересчёта валюты
+      const templatePrice =
+        product && !newProduct.trim() && !priceEdited(form.unitPrice, product.price);
       const created = await api.post<Expense>('/expenses', {
         productId: mode === 'product' && form.productId && !newProduct.trim() ? Number(form.productId) : undefined,
         categoryId,
         qty: qtyNum,
-        unitPrice: form.unitPrice.trim() ? priceNum : undefined,
+        unitPrice: form.unitPrice.trim() && !templatePrice ? priceNum : undefined,
         name: (mode === 'product' ? newProduct.trim() : itemName.trim()) || undefined,
         note: form.note || undefined,
         expiresAt: mode === 'product' && form.expiresAt ? isoNoon(form.expiresAt) : undefined,
@@ -380,11 +385,12 @@ export default function ExpensesPage() {
   const beginEdit = (e: Expense) => {
     setEditId(e.id);
     setEditHasProduct(!!e.product);
+    setEditOrigin({ qty: e.qty, unitPrice: e.unitPrice });
     // правка траты с продуктом — форма сразу в режиме «Записать в продукты»
     setMode(e.product ? 'product' : 'plain');
     setEditForm({
       qty: String(e.qty),
-      unitPrice: String(e.unitPrice),
+      unitPrice: priceToInput(e.unitPrice),
       note: e.note ?? '',
       date: toDateInput(new Date(e.date)),
       expiresAt: e.expiresAt ? toDateInput(new Date(e.expiresAt)) : '',
@@ -399,7 +405,7 @@ export default function ExpensesPage() {
   const saveEdit = async () => {
     if (!editId) return;
     const rawQty = Number(editForm.qty);
-    const rawUnit = Number(editForm.unitPrice);
+    const rawUnit = priceFromInput(editForm.unitPrice);
     // раньше неверное количество/цена молча отбрасывались и «сохранение» ничего не меняло
     if (!Number.isInteger(rawQty) || rawQty < 1 || rawQty > 9999) {
       toast(t('ex.errorQty'), 'err');
@@ -415,8 +421,8 @@ export default function ExpensesPage() {
     }
     try {
       await api.patch(`/expenses/${editId}`, {
-        qty: rawQty,
-        unitPrice: rawUnit,
+        qty: rawQty !== editOrigin.qty ? rawQty : undefined,
+        unitPrice: priceEdited(editForm.unitPrice, editOrigin.unitPrice) ? rawUnit : undefined,
         note: editForm.note.trim() ? editForm.note.trim() : null,
         date: editForm.date ? isoNoon(editForm.date) : undefined,
         expiresAt: editForm.expiresAt ? isoNoon(editForm.expiresAt) : null,
@@ -446,23 +452,29 @@ export default function ExpensesPage() {
           {editId ? (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  className="cyber-input"
-                  placeholder={t('ex.qtyPlaceholder')}
-                  type="number"
-                  min="1"
-                  value={editForm.qty}
-                  onChange={(e) => setEditForm({ ...editForm, qty: e.target.value })}
-                />
-                <input
-                  className="cyber-input"
-                  placeholder={t('ex.unitPlaceholder')}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={editForm.unitPrice}
-                  onChange={(e) => setEditForm({ ...editForm, unitPrice: e.target.value })}
-                />
+                <label className="block min-w-0">
+                  <span className="block font-mono text-[10px] text-muted mb-1 uppercase">{t('ex.labelQty')}</span>
+                  <input
+                    className="cyber-input"
+                    placeholder={t('ex.qtyPlaceholder')}
+                    type="number"
+                    min="1"
+                    value={editForm.qty}
+                    onChange={(e) => setEditForm({ ...editForm, qty: e.target.value })}
+                  />
+                </label>
+                <label className="block min-w-0">
+                  <span className="block font-mono text-[10px] text-muted mb-1 uppercase">{t('ex.labelPrice', { cur: currencyCode })}</span>
+                  <input
+                    className="cyber-input"
+                    placeholder={t('ex.unitPlaceholder')}
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={editForm.unitPrice}
+                    onChange={(e) => setEditForm({ ...editForm, unitPrice: e.target.value })}
+                  />
+                </label>
               </div>
               <label className="block">
                 <span className="block font-mono text-[10px] text-muted mb-1">{t('common.date')}</span>
@@ -577,7 +589,7 @@ export default function ExpensesPage() {
                         setForm({
                           ...form,
                           productId: e.target.value,
-                          unitPrice: p ? String(p.price) : form.unitPrice,
+                          unitPrice: p ? priceToInput(p.price) : form.unitPrice,
                           categoryId: p?.categoryId && !form.categoryId ? String(p.categoryId) : form.categoryId,
                           expiresAt: preset.expiresAt,
                         });
@@ -672,7 +684,7 @@ export default function ExpensesPage() {
             </button>
             {form.unitPrice && (
               <div className="font-mono text-xs text-muted text-right tabular-nums whitespace-nowrap">
-                ≈ {money((Number(form.unitPrice) || 0) * (Number(form.qty) || 1))}
+                ≈ {money((priceFromInput(form.unitPrice) || 0) * (Number(form.qty) || 1))}
               </div>
             )}
             </div>
