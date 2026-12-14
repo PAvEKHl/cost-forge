@@ -63,7 +63,7 @@ const DICT: Record<Locale, Record<string, string>> = {
 
     'currency.loading': '// СИНХРОНИЗАЦИЯ КУРСА…',
     'header.currency': 'Валюта отображения',
-    'header.currencyHint': 'Суммы хранятся в ₽ (база) и пересчитываются в выбранную валюту по текущему курсу.',
+    'header.currencyHint': 'Сумма пересчитывается по курсу, который закреплён за записью в день её создания.',
 
     'common.search': 'Поиск…',
     'common.category': 'Категория',
@@ -548,7 +548,7 @@ const DICT: Record<Locale, Record<string, string>> = {
 
     'currency.loading': '// SYNCING RATES…',
     'header.currency': 'Display currency',
-    'header.currencyHint': 'Amounts are stored in ₽ (base) and converted to the selected currency at the current rate.',
+    'header.currencyHint': 'Each amount is converted at the rate locked in on the day it was logged.',
 
     'common.search': 'Search…',
     'common.category': 'Category',

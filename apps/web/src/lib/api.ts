@@ -121,10 +121,15 @@ export interface Category {
   _count?: { products: number; expenses: number };
 }
 
+/** Курсы, закреплённые за записью (единиц валюты за 1 ₽); null — считаем по текущему. */
+export type FrozenRates = Record<string, number> | null;
+
 export interface Product {
   id: number;
   name: string;
   price: number;
+  /** Курсы, закреплённые за ценой. */
+  rates?: FrozenRates;
   kind?: string;
   categoryId: number | null;
   category: { id: number; name: string; color: string } | null;
@@ -142,6 +147,8 @@ export interface Product {
   lastExpense?: {
     date: string;
     unitPrice: number;
+    /** Курсы, закреплённые за ценой. */
+    rates?: FrozenRates;
     expiresAt: string | null;
   } | null;
 }
@@ -152,6 +159,8 @@ export interface ActiveProduct {
   name: string;
   kind: string;
   price: number;
+  /** Курсы, закреплённые за ценой. */
+  rates?: FrozenRates;
   category: { id: number; name: string; color: string } | null;
   periodDays: number | null;
   /** Медианный интервал (дней) между последними ≤10 покупками; null — покупок меньше двух. */
@@ -161,6 +170,8 @@ export interface ActiveProduct {
     date: string;
     qty: number;
     unitPrice: number;
+    /** Курсы, закреплённые за ценой. */
+    rates?: FrozenRates;
     expiresAt: string | null;
   } | null;
   operations: number;
@@ -172,11 +183,13 @@ export interface ActiveProduct {
 export interface Expense {
   id: number;
   productId: number | null;
-  product: { id: number; name: string; price: number } | null;
+  product: { id: number; name: string; price: number; rates?: FrozenRates } | null;
   categoryId: number | null;
   category: { id: number; name: string; color: string } | null;
   qty: number;
   unitPrice: number;
+  /** Курсы, закреплённые за ценой. */
+  rates?: FrozenRates;
   total: number;
   /** Название покупки (для трат без продукта). */
   name?: string | null;

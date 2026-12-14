@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { shortMoney } from '@/lib/format';
+import { shortAmount } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { axisPad, useElementSize } from './chartKit';
 
@@ -27,7 +27,7 @@ export function BarChart({ data, height = 260 }: { data: Bar[]; height?: number 
   const max = Math.max(...data.map((d) => d.value), 1);
   const W = size.width || 640;
   const H = Math.max(size.height || height, 160);
-  const ticks = [0, 0.5, 1].map((f) => ({ f, text: shortMoney(max * f) }));
+  const ticks = [0, 0.5, 1].map((f) => ({ f, text: shortAmount(max * f) }));
   const padL = axisPad(ticks.map((t) => t.text));
   const padR = 14;
   const padB = 30;
@@ -73,14 +73,14 @@ export function BarChart({ data, height = 260 }: { data: Bar[]; height?: number 
           const color = d.color ?? 'var(--neon)';
           return (
             <g key={`${d.label}-${i}`}>
-              <title>{`${d.label}: ${shortMoney(d.value)}`}</title>
+              <title>{`${d.label}: ${shortAmount(d.value)}`}</title>
               <rect x={x} y={y} width={bw} height={h} fill={`url(#bar-grad-${uid})`} opacity={0.9} />
               <rect x={x} y={y} width={bw} height={2.5} fill={color} filter={`url(#bar-glow-${uid})`} />
               <text x={x + bw / 2} y={H - 10} textAnchor="middle" fontSize="10" fill="var(--muted)" fontFamily="monospace">
                 {d.label.length > maxChars ? `${d.label.slice(0, maxChars - 1)}…` : d.label}
               </text>
               <text x={x + bw / 2} y={y - 6} textAnchor="middle" fontSize="10" fill={color} fontFamily="monospace">
-                {shortMoney(d.value)}
+                {shortAmount(d.value)}
               </text>
             </g>
           );

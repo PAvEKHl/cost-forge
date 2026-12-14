@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api, ActiveProduct, Expense, HeatmapData, SnapshotList, Summary } from '@/lib/api';
-import { dayLabel, fmtDate, fmtDateTime, money } from '@/lib/format';
+import { amount, getActiveCurrency, dayLabel, fmtDate, fmtDateTime, money } from '@/lib/format';
 import { Panel } from '@/components/ui/Panel';
 import { PartsGuide } from '@/components/ui/PartsGuide';
 import { StatCard } from '@/components/ui/StatCard';
@@ -114,9 +114,9 @@ export default function DashboardPage() {
   const load = useCallback(async () => {
     try {
       const [s, r, h, a] = await Promise.all([
-        api.get<Summary>('/stats/summary?days=30'),
+        api.get<Summary>(`/stats/summary?days=30&currency=${getActiveCurrency().code}`),
         api.get<{ items: Expense[] }>('/expenses?limit=8'),
-        api.get<HeatmapData>('/stats/heatmap?days=112'),
+        api.get<HeatmapData>(`/stats/heatmap?days=112&currency=${getActiveCurrency().code}`),
         api.get<ActiveProduct[]>('/products/active'),
       ]);
       setSummary(s);
@@ -380,18 +380,18 @@ export default function DashboardPage() {
       {demoPanel}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label={t('dash.spent')} value={money(summary.totalSpent)} sub={`${t('common.operations')}: ${summary.operations}`} />
-        <StatCard label={t('dash.avgCheck')} value={money(summary.avgCheck)} accent="acid" />
+        <StatCard label={t('dash.spent')} value={amount(summary.totalSpent)} sub={`${t('common.operations')}: ${summary.operations}`} />
+        <StatCard label={t('dash.avgCheck')} value={amount(summary.avgCheck)} accent="acid" />
         <StatCard
           label={t('dash.topCategory')}
           value={summary.topCategory?.name ?? '—'}
-          sub={summary.topCategory ? money(summary.topCategory.total) : undefined}
+          sub={summary.topCategory ? amount(summary.topCategory.total) : undefined}
           accent="magenta"
         />
         <StatCard
           label={t('dash.topProduct')}
           value={summary.topProducts[0]?.name.split(' ').slice(0, 2).join(' ') ?? '—'}
-          sub={summary.topProducts[0] ? money(summary.topProducts[0].total) : undefined}
+          sub={summary.topProducts[0] ? amount(summary.topProducts[0].total) : undefined}
           accent="danger"
         />
       </div>
@@ -427,7 +427,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="shrink-0 text-right space-y-1">
                   <div className="font-mono text-xs text-neon whitespace-nowrap tabular-nums">
-                    {x.lastExpense ? money(x.lastExpense.unitPrice) : money(x.price)}
+                    {x.lastExpense ? money(x.lastExpense.unitPrice, x.lastExpense.rates) : money(x.price, x.rates)}
                   </div>
                   {widgetBadge(x)}
                 </div>
@@ -442,17 +442,17 @@ export default function DashboardPage() {
       <Panel title={t('fc.title')}>
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <div>
-            <div className="font-display text-2xl sm:text-3xl text-magenta neon-text whitespace-nowrap tabular-nums">≈ {money(m.forecast)}</div>
+            <div className="font-display text-2xl sm:text-3xl text-magenta neon-text whitespace-nowrap tabular-nums">≈ {amount(m.forecast)}</div>
             <div className="font-mono text-[11px] text-muted mt-1">{t('fc.desc')}</div>
           </div>
           <div className="font-mono text-xs text-muted space-y-1 tabular-nums">
             <div>
-              {t('fc.spentMtd')}: <span className="text-text">{money(m.spent)}</span>
+              {t('fc.spentMtd')}: <span className="text-text">{amount(m.spent)}</span>
             </div>
             <div>{t('fc.daysLeft', { n: m.daysLeft })}</div>
-            <div>{t('fc.dailyAvg', { v: money(m.dailyAvg) })}</div>
+            <div>{t('fc.dailyAvg', { v: amount(m.dailyAvg) })}</div>
             <div>
-              {t('common.prevMonth')}: <span className="text-text">{money(m.prevMonthTotal)}</span>
+              {t('common.prevMonth')}: <span className="text-text">{amount(m.prevMonthTotal)}</span>
             </div>
           </div>
           <div className="flex-1 min-w-[220px]">
@@ -538,7 +538,7 @@ export default function DashboardPage() {
                       </span>
                     )}
                   </td>
-                  <td className="text-right text-acid whitespace-nowrap tabular-nums">{money(e.total)}</td>
+                  <td className="text-right text-acid whitespace-nowrap tabular-nums">{money(e.total, e.rates)}</td>
                 </tr>
               ))}
             </tbody>

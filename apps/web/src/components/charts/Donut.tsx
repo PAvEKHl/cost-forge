@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { shortMoney } from '@/lib/format';
+import { shortAmount } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 
 export interface Slice {
@@ -70,7 +70,7 @@ export function Donut({
               transform="rotate(-90 110 110)"
               filter={`url(#donut-glow-${uid})`}
             >
-              <title>{`${d.label}: ${shortMoney(d.value)} (${Math.round(frac * 100)}%)`}</title>
+              <title>{`${d.label}: ${shortAmount(d.value)} (${Math.round(frac * 100)}%)`}</title>
             </circle>
           );
           offset += dash;
@@ -80,7 +80,7 @@ export function Donut({
           {totalLabel}
         </text>
         <text x="110" y="128" textAnchor="middle" fontSize="20" fill="var(--text)" fontFamily="Orbitron, monospace">
-          {shortMoney(total)}
+          {shortAmount(total)}
         </text>
       </svg>
 

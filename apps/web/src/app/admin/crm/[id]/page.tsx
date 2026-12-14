@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { api, CrmUserDetail } from '@/lib/api';
-import { fmtDate, fmtDateTime, money } from '@/lib/format';
+import { fmtDate, fmtDateTime, money, toDisplay } from '@/lib/format';
 import { fictionalName } from '@/lib/fictionalNames';
 import { Panel } from '@/components/ui/Panel';
 import { StatCard } from '@/components/ui/StatCard';
@@ -102,7 +102,7 @@ export default function AdminCrmUserCardPage() {
           <div className="mt-4 pt-3 border-t border-line">
             <div className="cyber-title mb-3">{t('ad.crm.card.byCategory')}</div>
             <Donut
-              data={data.byCategory.map((c) => ({ label: c.name, value: c.total, color: c.color }))}
+              data={data.byCategory.map((c) => ({ label: c.name, value: toDisplay(c.total), color: c.color }))}
               size={190}
               otherLabel={t('common.other')}
               totalLabel={t('dash.total')}

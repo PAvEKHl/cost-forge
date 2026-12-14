@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { api, ActiveProduct, Category, Paginated, Product } from '@/lib/api';
-import { fmtDate, money, priceEdited, priceFromInput, priceToInput } from '@/lib/format';
+import { api, ActiveProduct, Category, FrozenRates, Paginated, Product } from '@/lib/api';
+import { fmtDate, money, priceEdited, priceToInput, toDisplay } from '@/lib/format';
 import { Panel } from '@/components/ui/Panel';
 import { PartsGuide } from '@/components/ui/PartsGuide';
 import { useI18n } from '@/lib/i18n';
@@ -33,6 +33,7 @@ const ARCHIVE_VIEW_DAYS = 180; // вкладка АРХИВ показывает
  * operations) и каталог (lastExpense, _count) дают одни и те же сведения под разными именами.
  */
 type SortableProduct = {
+  rates?: FrozenRates;
   name: string;
   price: number;
   kind?: string;
@@ -97,7 +98,7 @@ export default function ProductsPage() {
   // форма (панель) — только правка существующего продукта; создание происходит из траты
   const [editingId, setEditingId] = useState<number | null>(null);
   // исходная цена (₽) правимого продукта: неизменённую не отправляем
-  const [editPrice, setEditPrice] = useState(0);
+  const [editPrice, setEditPrice] = useState<Pick<Product, 'price' | 'rates'>>({ price: 0 });
   const [form, setForm] = useState({ name: '', price: '', categoryId: '' });
 
   // инлайн-редактирование в строке
@@ -236,7 +237,7 @@ export default function ProductsPage() {
           case 'kind':
             return p.kind ? kindKey(p.kind) : null;
           case 'price':
-            return p.price;
+            return toDisplay(p.price, p.rates);
           case 'operations':
             return opsOf(p);
         }
@@ -547,7 +548,7 @@ export default function ProductsPage() {
       onlyNameRef.current?.focus();
       return;
     }
-    const price = priceFromInput(onlyForm.price);
+    const price = Number(onlyForm.price);
     if (!onlyForm.price.trim() || !Number.isFinite(price) || price <= 0) {
       setOnlyPriceError(true);
       toast(t('pr.errorNoPrice'), 'err');
@@ -577,6 +578,7 @@ export default function ProductsPage() {
       await api.post<Product>('/products', {
         name,
         price,
+        currency: currencyCode,
         categoryId,
         kind: onlyForm.kind.trim(),
         // период подписки — только для типа «подписка»
@@ -598,19 +600,19 @@ export default function ProductsPage() {
 
   // ---------- старые обработчики каталога (работают как раньше) ----------
 
-  const beginEdit = (p: { id: number; name: string; price: number; categoryId: number | null }) => {
+  const beginEdit = (p: { id: number; name: string; price: number; rates?: FrozenRates; categoryId: number | null }) => {
     // форма (панель) + инлайн-строка одновременно; правка шаблона трату не создаёт
     setEditingId(p.id);
-    setEditPrice(p.price);
-    setForm({ name: p.name, price: priceToInput(p.price), categoryId: p.categoryId ? String(p.categoryId) : '' });
+    setEditPrice({ price: p.price, rates: p.rates });
+    setForm({ name: p.name, price: priceToInput(p.price, p.rates), categoryId: p.categoryId ? String(p.categoryId) : '' });
     setRowEditId(p.id);
-    setRowDraft({ name: p.name, price: priceToInput(p.price), categoryId: p.categoryId ? String(p.categoryId) : '' });
+    setRowDraft({ name: p.name, price: priceToInput(p.price, p.rates), categoryId: p.categoryId ? String(p.categoryId) : '' });
   };
 
   /** Правка с карточки: переключаем на «ВСЕ» и открываем форму там. */
-  const editFromCard = (item: { id: number; name: string; price: number; category: { id: number } | null }) => {
+  const editFromCard = (item: { id: number; name: string; price: number; rates?: FrozenRates; category: { id: number } | null }) => {
     setView('all');
-    beginEdit({ id: item.id, name: item.name, price: item.price, categoryId: item.category?.id ?? null });
+    beginEdit({ id: item.id, name: item.name, price: item.price, rates: item.rates, categoryId: item.category?.id ?? null });
   };
 
   const clearEditStates = () => {
@@ -637,7 +639,8 @@ export default function ProductsPage() {
     try {
       await api.patch(`/products/${editingId}`, {
         name: form.name.trim(),
-        price: priceEdited(form.price, editPrice) ? priceFromInput(form.price) : undefined,
+        price: priceEdited(form.price, editPrice.price, editPrice.rates) ? Number(form.price) : undefined,
+        currency: currencyCode,
         // пустая категория = снять категорию (null)
         categoryId: form.categoryId ? Number(form.categoryId) : null,
       });
@@ -659,7 +662,8 @@ export default function ProductsPage() {
     try {
       await api.patch(`/products/${rowEditId}`, {
         name: rowDraft.name.trim(),
-        price: priceEdited(rowDraft.price, editPrice) ? priceFromInput(rowDraft.price) : undefined,
+        price: priceEdited(rowDraft.price, editPrice.price, editPrice.rates) ? Number(rowDraft.price) : undefined,
+        currency: currencyCode,
         // пустая категория в инлайне = снять категорию
         categoryId: rowDraft.categoryId ? Number(rowDraft.categoryId) : null,
       });
@@ -769,7 +773,7 @@ export default function ProductsPage() {
           {item.lastExpense ? (
             <>
               <span className="text-text">{fmtDate(item.lastExpense.date)}</span> ·{' '}
-              <span className="text-neon">{money(item.lastExpense.unitPrice)}</span>
+              <span className="text-neon">{money(item.lastExpense.unitPrice, item.lastExpense.rates)}</span>
             </>
           ) : (
             <span>—</span>
@@ -854,7 +858,7 @@ export default function ProductsPage() {
         </div>
         <div className="font-mono text-xs space-y-1 text-muted tabular-nums">
           <div>
-            {t('common.price')}: <span className="text-neon">{money(p.price)}</span>
+            {t('common.price')}: <span className="text-neon">{money(p.price, p.rates)}</span>
           </div>
           <div>
             {t('common.operations')}: <span className="text-text">{p._count?.expenses ?? '—'}</span>
@@ -863,7 +867,7 @@ export default function ProductsPage() {
             <div>
               {t('act.lastBuy')}:{' '}
               <span className="text-text">{fmtDate(p.lastExpense.date)}</span> ·{' '}
-              <span className="text-neon">{money(p.lastExpense.unitPrice)}</span>
+              <span className="text-neon">{money(p.lastExpense.unitPrice, p.lastExpense.rates)}</span>
             </div>
           )}
           {(p.lastExpense?.expiresAt ?? p.expiresAt) && (
@@ -1412,7 +1416,7 @@ export default function ProductsPage() {
                                 }}
                               />
                             ) : (
-                              <span className="text-neon whitespace-nowrap tabular-nums">{money(p.price)}</span>
+                              <span className="text-neon whitespace-nowrap tabular-nums">{money(p.price, p.rates)}</span>
                             )}
                           </td>
                           <td className="text-right text-muted whitespace-nowrap tabular-nums">{p._count?.expenses ?? '—'}</td>

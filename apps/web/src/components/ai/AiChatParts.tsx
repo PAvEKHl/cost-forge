@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { money } from '@/lib/format';
+import { amount, money, toDisplay } from '@/lib/format';
 import type { AiAction, ChatMsg } from '@/lib/aiSessions';
 
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
@@ -63,19 +63,19 @@ export function ActionBadge({
             {i.qty > 1 ? ` ×${i.qty}` : ''}
             {i.category ? <span className="text-muted"> · {i.category}</span> : null}
           </span>
-          <span className="shrink-0 whitespace-nowrap tabular-nums">{money(i.total)}</span>
+          <span className="shrink-0 whitespace-nowrap tabular-nums">{money(i.total, i.rates)}</span>
         </li>
       ))}
     </ul>
   );
 
   if (action.type === 'added') {
-    const sum = action.items.reduce((s, i) => s + i.total, 0);
+    const sum = action.items.reduce((s, i) => s + toDisplay(i.total, i.rates), 0);
     return (
       <div className="ai-badge ai-badge-ok mt-1">
         <div className="flex justify-between gap-3 font-display tracking-wider">
           <span>{t('ai.badge.added', { n: action.items.length })}</span>
-          <span className="whitespace-nowrap tabular-nums">{money(sum)}</span>
+          <span className="whitespace-nowrap tabular-nums">{amount(sum)}</span>
         </div>
         {list}
         {action.categoriesCreated.length > 0 && (

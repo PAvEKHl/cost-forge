@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api, ActiveProduct, Category, Expense, Paginated, Product } from '@/lib/api';
-import { fmtDateTime, money, priceEdited, priceFromInput, priceToInput } from '@/lib/format';
+import { amount, fmtDateTime, money, priceEdited, priceToInput, toDisplay } from '@/lib/format';
 import { useBriefing } from '@/components/Onboarding';
 import { useCurrency } from '@/lib/currency';
 import { Panel } from '@/components/ui/Panel';
@@ -70,7 +70,7 @@ export default function ExpensesPage() {
   // у траты продукта «активно до» нельзя стереть (обязательное поле)
   const [editHasProduct, setEditHasProduct] = useState(false);
   // исходные кол-во и цена (₽): неизменённые значения не отправляем
-  const [editOrigin, setEditOrigin] = useState({ qty: 1, unitPrice: 0 });
+  const [editOrigin, setEditOrigin] = useState<Pick<Expense, 'qty' | 'unitPrice' | 'rates'>>({ qty: 1, unitPrice: 0 });
   const [editForm, setEditForm] = useState({
     qty: '1',
     unitPrice: '',
@@ -190,7 +190,7 @@ export default function ExpensesPage() {
     setForm((f) => ({
       ...f,
       productId: String(p.id),
-      unitPrice: priceToInput(p.price),
+      unitPrice: priceToInput(p.price, p.rates),
       categoryId: p.categoryId && !f.categoryId ? String(p.categoryId) : f.categoryId,
       expiresAt: preset.expiresAt,
     }));
@@ -253,7 +253,7 @@ export default function ExpensesPage() {
     return () => clearTimeout(id);
   }, [searchInput]);
 
-  const total = useMemo(() => data?.items.reduce((s, e) => s + e.total, 0) ?? 0, [data]);
+  const total = useMemo(() => data?.items.reduce((s, e) => s + toDisplay(e.total, e.rates), 0) ?? 0, [data]);
 
   // Брифинг: строка-цель (созданная на шаге 3 → первая непромоутнутая → первая в таблице)
   // и первая строка с продуктом (значок ⛁ → карточка).
@@ -290,7 +290,7 @@ export default function ExpensesPage() {
       return;
     }
     const needsPrice = !(hasProduct && !hasNewName) || form.unitPrice.trim() !== '';
-    const priceNum = priceFromInput(form.unitPrice);
+    const priceNum = Number(form.unitPrice);
     if (needsPrice && (!form.unitPrice.trim() || !Number.isFinite(priceNum) || priceNum <= 0)) {
       toast(t('ex.errorPrice'), 'err');
       return;
@@ -326,14 +326,13 @@ export default function ExpensesPage() {
         }
       }
 
-      // цена шаблона не тронута — сервер возьмёт её из продукта сам, без двойного пересчёта валюты
-      const templatePrice =
-        product && !newProduct.trim() && !priceEdited(form.unitPrice, product.price);
       const created = await api.post<Expense>('/expenses', {
         productId: mode === 'product' && form.productId && !newProduct.trim() ? Number(form.productId) : undefined,
         categoryId,
         qty: qtyNum,
-        unitPrice: form.unitPrice.trim() && !templatePrice ? priceNum : undefined,
+        unitPrice: form.unitPrice.trim() ? priceNum : undefined,
+        // цена введена в активной валюте — пересчёт в ₽ и закрепление курса делает сервер
+        currency: currencyCode,
         name: (mode === 'product' ? newProduct.trim() : itemName.trim()) || undefined,
         note: form.note || undefined,
         expiresAt: mode === 'product' && form.expiresAt ? isoNoon(form.expiresAt) : undefined,
@@ -369,7 +368,7 @@ export default function ExpensesPage() {
   };
 
   const remove = async (e: Expense) => {
-    const ok = await confirm(t('ex.confirm', { total: money(e.total) }));
+    const ok = await confirm(t('ex.confirm', { total: money(e.total, e.rates) }));
     if (!ok) return;
     try {
       await api.del(`/expenses/${e.id}`);
@@ -385,12 +384,12 @@ export default function ExpensesPage() {
   const beginEdit = (e: Expense) => {
     setEditId(e.id);
     setEditHasProduct(!!e.product);
-    setEditOrigin({ qty: e.qty, unitPrice: e.unitPrice });
+    setEditOrigin({ qty: e.qty, unitPrice: e.unitPrice, rates: e.rates });
     // правка траты с продуктом — форма сразу в режиме «Записать в продукты»
     setMode(e.product ? 'product' : 'plain');
     setEditForm({
       qty: String(e.qty),
-      unitPrice: priceToInput(e.unitPrice),
+      unitPrice: priceToInput(e.unitPrice, e.rates),
       note: e.note ?? '',
       date: toDateInput(new Date(e.date)),
       expiresAt: e.expiresAt ? toDateInput(new Date(e.expiresAt)) : '',
@@ -405,7 +404,7 @@ export default function ExpensesPage() {
   const saveEdit = async () => {
     if (!editId) return;
     const rawQty = Number(editForm.qty);
-    const rawUnit = priceFromInput(editForm.unitPrice);
+    const rawUnit = Number(editForm.unitPrice);
     // раньше неверное количество/цена молча отбрасывались и «сохранение» ничего не меняло
     if (!Number.isInteger(rawQty) || rawQty < 1 || rawQty > 9999) {
       toast(t('ex.errorQty'), 'err');
@@ -422,7 +421,8 @@ export default function ExpensesPage() {
     try {
       await api.patch(`/expenses/${editId}`, {
         qty: rawQty !== editOrigin.qty ? rawQty : undefined,
-        unitPrice: priceEdited(editForm.unitPrice, editOrigin.unitPrice) ? rawUnit : undefined,
+        unitPrice: priceEdited(editForm.unitPrice, editOrigin.unitPrice, editOrigin.rates) ? rawUnit : undefined,
+        currency: currencyCode,
         note: editForm.note.trim() ? editForm.note.trim() : null,
         date: editForm.date ? isoNoon(editForm.date) : undefined,
         expiresAt: editForm.expiresAt ? isoNoon(editForm.expiresAt) : null,
@@ -589,7 +589,7 @@ export default function ExpensesPage() {
                         setForm({
                           ...form,
                           productId: e.target.value,
-                          unitPrice: p ? priceToInput(p.price) : form.unitPrice,
+                          unitPrice: p ? priceToInput(p.price, p.rates) : form.unitPrice,
                           categoryId: p?.categoryId && !form.categoryId ? String(p.categoryId) : form.categoryId,
                           expiresAt: preset.expiresAt,
                         });
@@ -598,7 +598,7 @@ export default function ExpensesPage() {
                       <option value="">{t('ex.productPlaceholder')}</option>
                       {products.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name} · {money(p.price)}
+                          {p.name} · {money(p.price, p.rates)}
                         </option>
                       ))}
                     </select>
@@ -684,7 +684,7 @@ export default function ExpensesPage() {
             </button>
             {form.unitPrice && (
               <div className="font-mono text-xs text-muted text-right tabular-nums whitespace-nowrap">
-                ≈ {money((priceFromInput(form.unitPrice) || 0) * (Number(form.qty) || 1))}
+                ≈ {amount((Number(form.unitPrice) || 0) * (Number(form.qty) || 1))}
               </div>
             )}
             </div>
@@ -784,7 +784,7 @@ export default function ExpensesPage() {
           </select>
           <div className="ml-auto font-mono text-sm whitespace-nowrap tabular-nums">
             <span className="text-muted">{t('common.total')}: </span>
-            <span className="text-acid neon-text">{money(total)}</span>
+            <span className="text-acid neon-text">{amount(total)}</span>
             <span className="text-muted"> / {data?.total ?? 0}</span>
           </div>
         </div>
@@ -849,7 +849,7 @@ export default function ExpensesPage() {
                       )}
                     </td>
                     <td className="text-right whitespace-nowrap tabular-nums">{e.qty}</td>
-                    <td className="text-right text-acid whitespace-nowrap tabular-nums">{money(e.total)}</td>
+                    <td className="text-right text-acid whitespace-nowrap tabular-nums">{money(e.total, e.rates)}</td>
                     <td className="text-right whitespace-nowrap">
                       {!e.product ? (
                         <button
@@ -939,8 +939,8 @@ export default function ExpensesPage() {
             <p className="font-mono text-xs text-muted mb-3">{t('ex.promoteHint')}</p>
             <div className="font-mono text-xs text-muted mb-3 tabular-nums">
               {fmtDateTime(promote.date)} ·{' '}
-              <span className="text-neon">{money(promote.unitPrice)}</span> × {promote.qty} ={' '}
-              <span className="text-acid">{money(promote.total)}</span>
+              <span className="text-neon">{money(promote.unitPrice, promote.rates)}</span> × {promote.qty} ={' '}
+              <span className="text-acid">{money(promote.total, promote.rates)}</span>
             </div>
             <input
               className="cyber-input mb-2"

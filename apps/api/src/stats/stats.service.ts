@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { DayPoint } from './stats.types';
 import { localDayKey, sinceDaysAgo } from '../common/paginated';
+import { frozenRates, rateOf } from '../common/money';
+import { RatesService } from '../rates/rates.service';
 
 export interface MonthForecast {
   spent: number; // потрачено с начала месяца
@@ -18,11 +20,23 @@ function ownerScope(userId?: number): { userId: number } {
   return { userId: userId ?? -1 };
 }
 
+type AmountRow = { total: unknown; rates: unknown };
+
+/** Все суммы статистики — в запрошенной валюте, каждая трата по своему закреплённому курсу. */
 @Injectable()
 export class StatsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rates: RatesService,
+  ) {}
 
-  async summary(daysRaw?: number, userId?: number) {
+  private async converter(currency: string): Promise<(row: AmountRow) => number> {
+    const now = await this.rates.current();
+    return (row) => Number(row.total) * rateOf(frozenRates(row.rates) ?? now, currency);
+  }
+
+  async summary(daysRaw?: number, userId?: number, currency = 'RUB') {
+    const amount = await this.converter(currency);
     const days = Math.min(Math.max(daysRaw ?? 30, 1), 365);
     const since = sinceDaysAgo(days);
 
@@ -47,7 +61,7 @@ export class StatsService {
     }
 
     for (const r of rows) {
-      const total = Number(r.total);
+      const total = amount(r);
       totalSpent += total;
 
       const catKey = r.category ? String(r.category.id) : 'none';
@@ -84,12 +98,13 @@ export class StatsService {
       byCategory: categories,
       byDay: byDayArr,
       topProducts,
-      month: await this.monthForecast(userId),
+      month: await this.monthForecast(amount, userId),
     };
   }
 
   /** Тепловая карта: суммы по дням за N дней (без агрегатов — лёгкий запрос). */
-  async heatmap(daysRaw?: number, userId?: number) {
+  async heatmap(daysRaw?: number, userId?: number, currency = 'RUB') {
+    const amount = await this.converter(currency);
     const days = Math.min(Math.max(daysRaw ?? 112, 7), 365);
     const since = sinceDaysAgo(days);
 
@@ -102,17 +117,17 @@ export class StatsService {
 
     const rows = await this.prisma.expense.findMany({
       where: { date: { gte: since }, ...ownerScope(userId) },
-      select: { date: true, total: true },
+      select: { date: true, total: true, rates: true },
     });
     for (const r of rows) {
       const key = localDayKey(r.date);
-      if (byDay.has(key)) byDay.set(key, (byDay.get(key) ?? 0) + Number(r.total));
+      if (byDay.has(key)) byDay.set(key, (byDay.get(key) ?? 0) + amount(r));
     }
 
     return { days, byDay: [...byDay.entries()].map(([date, total]) => ({ date, total })) as DayPoint[] };
   }
 
-  private async monthForecast(userId?: number): Promise<MonthForecast> {
+  private async monthForecast(amount: (row: AmountRow) => number, userId?: number): Promise<MonthForecast> {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -120,17 +135,18 @@ export class StatsService {
     const daysElapsed = now.getDate();
 
     const [monthRows, prevRows] = await Promise.all([
-      this.prisma.expense.aggregate({
-        _sum: { total: true },
+      this.prisma.expense.findMany({
+        select: { total: true, rates: true },
         where: { date: { gte: monthStart, lte: now }, ...ownerScope(userId) },
       }),
-      this.prisma.expense.aggregate({
-        _sum: { total: true },
+      this.prisma.expense.findMany({
+        select: { total: true, rates: true },
         where: { date: { gte: prevStart, lt: monthStart }, ...ownerScope(userId) },
       }),
     ]);
 
-    const spent = Number(monthRows._sum.total ?? 0);
+    const sum = (rows: AmountRow[]) => rows.reduce((s, r) => s + amount(r), 0);
+    const spent = sum(monthRows);
     const dailyAvg = spent / daysElapsed;
     return {
       spent: Math.round(spent * 100) / 100,
@@ -139,7 +155,7 @@ export class StatsService {
       daysElapsed,
       daysInMonth,
       daysLeft: daysInMonth - daysElapsed,
-      prevMonthTotal: Number(prevRows._sum.total ?? 0),
+      prevMonthTotal: Math.round(sum(prevRows) * 100) / 100,
     };
   }
 }

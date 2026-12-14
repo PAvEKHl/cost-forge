@@ -1,12 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { frozenRates, Rates } from '../common/money';
+import { PrismaService } from '../prisma/prisma.service';
 
 export interface RatesPayload {
   /** База хранения всех сумм в БД. */
   base: 'RUB';
   /** Дата курса (YYYY-MM-DD). */
   date: string;
-  /** Откуда взят курс: НБ РБ | er-api | встроенный резерв. */
-  source: 'nbrb' | 'er-api' | 'fallback';
+  /** Откуда взят курс: НБ РБ | er-api | последний закреплённый за тратой | встроенный резерв. */
+  source: 'nbrb' | 'er-api' | 'saved' | 'fallback';
   /** Сколько единиц валюты стоит 1 RUB (например BYN: 0.033). */
   rates: Record<string, number>;
 }
@@ -22,6 +25,13 @@ const CACHE_TTL = 6 * 60 * 60 * 1000;
 export class RatesService {
   private readonly logger = new Logger(RatesService.name);
   private cache: { at: number; payload: RatesPayload } | null = null;
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Текущие курсы — их закрепляем за новой записью. */
+  async current(): Promise<Rates> {
+    return (await this.getRates()).rates;
+  }
 
   async getRates(): Promise<RatesPayload> {
     if (this.cache && Date.now() - this.cache.at < CACHE_TTL) return this.cache.payload;
@@ -40,6 +50,12 @@ export class RatesService {
       this.cache = { at: Date.now(), payload };
       return payload;
     }
+    // курс закрепляется за записью навсегда, поэтому последний реальный курс лучше встроенного резерва
+    const last = await this.prisma.expense
+      .findFirst({ where: { rates: { not: Prisma.DbNull } }, orderBy: { id: 'desc' }, select: { rates: true } })
+      .catch(() => null);
+    const saved = frozenRates(last?.rates);
+    if (saved) return { base: 'RUB', date: today(), source: 'saved', rates: saved };
     return { base: 'RUB', date: today(), source: 'fallback', rates: FALLBACK_RATES };
   }
 

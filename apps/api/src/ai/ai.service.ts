@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ExpensesService } from '../expenses/expenses.service';
+import { CurrencyCode, frozenRates, rateOf, Rates } from '../common/money';
 import { RatesService } from '../rates/rates.service';
 import { AiChatDto } from './dto/ai.dto';
 import { resolveCategory, visibleCategories } from '../common/categories';
@@ -20,6 +21,8 @@ export interface AiExpenseItem {
   name: string;
   qty: number;
   total: number;
+  /** Курсы, закреплённые за тратой. */
+  rates: Rates | null;
   category: string | null;
   date: string;
 }
@@ -112,10 +115,9 @@ export class AiService {
         include: { product: { select: { name: true } }, category: { select: { name: true } } },
       }),
     ]);
-    const rate = rates[currency] ?? 1;
-
     const recentLines = recent.map((e) => {
       const name = e.name ?? e.product?.name ?? '—';
+      const rate = rateOf(frozenRates(e.rates) ?? rates, currency);
       const unit = (Number(e.unitPrice) * rate).toFixed(2);
       const total = (Number(e.total) * rate).toFixed(2);
       return `#${e.id} | ${e.date.toISOString().slice(0, 10)} | ${name} | ${e.category?.name ?? '—'} | ${e.qty} × ${unit} = ${total}${e.note ? ` | note: ${e.note}` : ''}`;
@@ -147,7 +149,7 @@ export class AiService {
 
     // --- добавление ---
     if (Array.isArray(plan.add) && plan.add.length) {
-      const res = await this.addItems(plan.add.slice(0, MAX_ADD_PER_REQUEST), userId, currency, rates);
+      const res = await this.addItems(plan.add.slice(0, MAX_ADD_PER_REQUEST), userId, currency);
       if (res.items.length) actions.push({ type: 'added', items: res.items, categoriesCreated: res.categoriesCreated });
       for (const message of res.errors) actions.push({ type: 'error', message });
     }
@@ -197,7 +199,7 @@ export class AiService {
 
   // ---------- добавление позиций ----------
 
-  private async addItems(rawItems: unknown[], userId: number, defaultCurrency: string, rates: Record<string, number>) {
+  private async addItems(rawItems: unknown[], userId: number, defaultCurrency: CurrencyCode) {
     const items: AiExpenseItem[] = [];
     const errors: string[] = [];
     const categoriesCreated: string[] = [];
@@ -234,8 +236,6 @@ export class AiService {
       }
 
       const cur = this.normCurrency(r.currency) ?? defaultCurrency;
-      const rate = rates[cur] && rates[cur] > 0 ? rates[cur] : 1;
-      const unitRub = Math.max(Math.round((unit / rate) * 100) / 100, 0.01);
 
       let categoryId: number | undefined;
       const catName = typeof r.category === 'string' ? r.category.trim().slice(0, 60) : '';
@@ -255,7 +255,7 @@ export class AiService {
 
       try {
         const created = await this.expenses.create(
-          { qty, unitPrice: unitRub, name, categoryId, note, date: this.normDate(r.date) },
+          { qty, unitPrice: unit, currency: cur, name, categoryId, note, date: this.normDate(r.date) },
           userId,
         );
         items.push({
@@ -263,6 +263,7 @@ export class AiService {
           name,
           qty: created.qty,
           total: created.total,
+          rates: frozenRates(created.rates),
           category: created.category?.name ?? null,
           date: created.date.toISOString(),
         });
@@ -345,12 +346,12 @@ export class AiService {
 
   // ---------- нормализация ----------
 
-  private normCurrency(v: unknown): string | null {
+  private normCurrency(v: unknown): CurrencyCode | null {
     if (typeof v !== 'string') return null;
     const s = v.trim().toUpperCase();
     const alias: Record<string, string> = { BR: 'BYN', 'Р': 'RUB', '₽': 'RUB', $: 'USD', '€': 'EUR' };
     const code = alias[s] ?? s;
-    return (SUPPORTED_CURRENCIES as readonly string[]).includes(code) ? code : null;
+    return (SUPPORTED_CURRENCIES as readonly string[]).includes(code) ? (code as CurrencyCode) : null;
   }
 
   private normImage(v: string): string {
@@ -387,6 +388,7 @@ function toItem(e: {
   category: { name: string } | null;
   qty: number;
   total: unknown;
+  rates: unknown;
   date: Date;
 }): AiExpenseItem {
   return {
@@ -394,6 +396,7 @@ function toItem(e: {
     name: e.name ?? e.product?.name ?? '—',
     qty: e.qty,
     total: Number(e.total),
+    rates: frozenRates(e.rates),
     category: e.category?.name ?? null,
     date: e.date.toISOString(),
   };

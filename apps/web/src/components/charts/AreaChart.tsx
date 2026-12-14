@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
-import { shortMoney } from '@/lib/format';
+import { shortAmount } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { axisPad, useElementSize } from './chartKit';
 
@@ -31,7 +31,7 @@ export function AreaChart({ data, height = 260 }: { data: Point[]; height?: numb
 
   const { line, area, pts, ticks, padL, xTicks } = useMemo(() => {
     const max = Math.max(...data.map((d) => d.value), 1);
-    const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ v: max * f, text: shortMoney(max * f) }));
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ v: max * f, text: shortAmount(max * f) }));
     const padL = axisPad(ticks.map((t) => t.text));
     const x = (i: number) => padL + (i / Math.max(data.length - 1, 1)) * (W - padL - padR);
     const y = (v: number) => padT + (1 - v / max) * (H - padT - padB);
@@ -136,7 +136,7 @@ export function AreaChart({ data, height = 260 }: { data: Point[]; height?: numb
             boxShadow: '0 0 16px -4px var(--neon)',
           }}
         >
-          <span className="text-muted">{hp.label}</span> · <span className="text-neon">{shortMoney(hp.value)}</span>
+          <span className="text-muted">{hp.label}</span> · <span className="text-neon">{shortAmount(hp.value)}</span>
         </div>
       )}
     </div>

@@ -30,42 +30,45 @@ export function getActiveCurrency(): ActiveCurrency {
   return activeCurrency;
 }
 
-function converted(n: number): number {
-  return n * activeCurrency.rate;
+/** Курсы, закреплённые за записью; без них считаем по текущему. */
+type RowRates = Record<string, number> | null | undefined;
+
+/** ₽ из базы → сумма в активной валюте. С курсом записи сумма не меняется вместе с текущим курсом. */
+export function toDisplay(rub: number, rates?: RowRates): number {
+  const frozen = rates?.[activeCurrency.code];
+  return rub * (frozen && frozen > 0 ? frozen : activeCurrency.rate);
 }
 
 /**
  * Цена из базы (₽) → строка для поля ввода в активной валюте.
  * Суммы меньше 0.01 не округляем до нуля, иначе поле не пройдёт проверку «> 0».
  */
-export function priceToInput(rub: number): string {
-  const v = converted(rub);
+export function priceToInput(rub: number, rates?: RowRates): string {
+  const v = toDisplay(rub, rates);
   return String(v >= 0.01 ? Math.round(v * 100) / 100 : Number(v.toPrecision(2)));
 }
 
-/**
- * Введённая цена (в активной валюте) → ₽ для API. Не округляем: сервер умножает
- * цену на количество, и округление до копейки исказило бы итог.
- */
-export function priceFromInput(input: string): number {
-  return Number(input) / activeCurrency.rate;
-}
-
 /** Пользователь изменил цену, подставленную из базы? Если нет — её не отправляем, чтобы сумма не «плыла». */
-export function priceEdited(input: string, rub: number): boolean {
-  return Number(input) !== Number(priceToInput(rub));
+export function priceEdited(input: string, rub: number, rates?: RowRates): boolean {
+  return Number(input) !== Number(priceToInput(rub, rates));
 }
 
-export function money(n: number): string {
-  return `${converted(n).toLocaleString(fmtLocale, { maximumFractionDigits: 2 })} ${activeCurrency.symbol}`;
+/** Сумма, которая уже в активной валюте (статистика, введённая цена). */
+export function amount(v: number): string {
+  return `${v.toLocaleString(fmtLocale, { maximumFractionDigits: 2 })} ${activeCurrency.symbol}`;
 }
 
-export function shortMoney(n: number): string {
-  const v = converted(n);
+/** Короткая подпись для графиков; значение уже в активной валюте. */
+export function shortAmount(v: number): string {
   const s = activeCurrency.symbol;
   if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M ${s}`;
   if (Math.abs(v) >= 1_000) return `${(v / 1_000).toFixed(1)}k ${s}`;
   return `${v.toFixed(0)} ${s}`;
+}
+
+/** ₽ из базы → строка в активной валюте. */
+export function money(rub: number, rates?: RowRates): string {
+  return amount(toDisplay(rub, rates));
 }
 
 export function fmtDate(iso: string): string {

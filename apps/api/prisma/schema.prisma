@@ -45,6 +45,7 @@ model Product {
   id         Int       @id @default(autoincrement())
   name       String
   price      Decimal   @db.Decimal(12, 2)
+  rates      Json? // курсы на момент записи цены {BYN,USD,EUR…} за 1 ₽: цена не меняется вместе с курсом
   categoryId Int?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   userId     Int?
@@ -72,6 +73,7 @@ model Expense {
   qty        Int       @default(1)
   unitPrice  Decimal   @db.Decimal(12, 2)
   total      Decimal   @db.Decimal(12, 2)
+  rates      Json? // курсы на момент записи {BYN,USD,EUR…} за 1 ₽: сумма не меняется вместе с курсом
   name       String? // название покупки (для трат без продукта)
   note       String?
   expiresAt     DateTime? // «активно до» / best-before этой партии (ручная правка карточки)

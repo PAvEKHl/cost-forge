@@ -6,6 +6,11 @@ import { normalizePage, Paginated, SortOrder } from '../common/paginated';
 import { preserveExpenseNames } from '../common/product-names';
 import { assertCategoryVisible } from '../common/categories';
 import { DAY_MS, archiveStateOf, parseActiveUntil } from '../common/expiry';
+import { frozenRates, rateOf, Rates, ratesJson } from '../common/money';
+import { RatesService } from '../rates/rates.service';
+
+/** Потолок цены: колонка Decimal(12,2). */
+const MAX_AMOUNT = 9_999_999_999;
 
 const PRODUCT_ORDER_FIELDS = ['createdAt', 'name', 'price', 'operations'] as const;
 type ProductSortField = (typeof PRODUCT_ORDER_FIELDS)[number];
@@ -24,12 +29,24 @@ function medianIntervalDays(expenses: Array<{ date: Date }>): number | null {
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rates: RatesService,
+  ) {}
+
+  /** Цена в валюте пользователя → ₽ и курс, который закрепляется за ценой. */
+  private async priceData(price: number, currency?: string) {
+    const now = await this.rates.current();
+    const rub = price / rateOf(now, currency);
+    if (rub > MAX_AMOUNT) throw new BadRequestException('Цена слишком велика');
+    return { price: new Prisma.Decimal(Math.max(rub, 0.01)), rates: ratesJson(now) };
+  }
 
   private map(p: {
     id: number;
     name: string;
     price: unknown;
+    rates?: unknown;
     categoryId: number | null;
     category: { id: number; name: string; color: string } | null;
     _count: { expenses: number };
@@ -40,13 +57,14 @@ export class ProductsService {
     archivedAt?: Date | null;
     hiddenManually?: boolean;
     /** Последняя трата (для карточек архива: дата, цена, срок, окно). */
-    expenses?: Array<{ date: Date; unitPrice: unknown; expiresAt: Date | null }>;
+    expenses?: Array<{ date: Date; unitPrice: unknown; rates?: unknown; expiresAt: Date | null }>;
   }) {
     const last = p.expenses?.[0] ?? null;
     return {
       id: p.id,
       name: p.name,
       price: Number(p.price),
+      rates: frozenRates(p.rates),
       categoryId: p.categoryId,
       category: p.category,
       _count: p._count,
@@ -60,6 +78,7 @@ export class ProductsService {
         ? {
             date: last.date,
             unitPrice: Number(last.unitPrice),
+            rates: frozenRates(last.rates),
             expiresAt: last.expiresAt,
           }
         : null,
@@ -79,7 +98,7 @@ export class ProductsService {
         where: userId ? { userId } : undefined,
         orderBy: { date: 'desc' as const },
         take: 1,
-        select: { date: true, unitPrice: true, expiresAt: true },
+        select: { date: true, unitPrice: true, rates: true, expiresAt: true },
       },
     } satisfies Prisma.ProductInclude;
   }
@@ -155,6 +174,7 @@ export class ProductsService {
       name: string;
       kind: string;
       price: number;
+      rates: Rates | null;
       category: { id: number; name: string; color: string } | null;
       periodDays: number | null;
       avgIntervalDays: number | null;
@@ -163,6 +183,7 @@ export class ProductsService {
         date: Date;
         qty: number;
         unitPrice: number;
+        rates: Rates | null;
         expiresAt: Date | null;
       } | null;
       operations: number;
@@ -189,6 +210,7 @@ export class ProductsService {
         name: p.name,
         kind: p.kind,
         price: Number(p.price),
+        rates: frozenRates(p.rates),
         category: p.category,
         periodDays: p.periodDays,
         avgIntervalDays: medianIntervalDays(p.expenses),
@@ -198,6 +220,7 @@ export class ProductsService {
               date: last.date,
               qty: last.qty,
               unitPrice: Number(last.unitPrice),
+              rates: frozenRates(last.rates),
               expiresAt: last.expiresAt,
             }
           : null,
@@ -337,7 +360,7 @@ export class ProductsService {
     const created = await this.prisma.product.create({
       data: {
         name,
-        price: dto.price,
+        ...(await this.priceData(dto.price, dto.currency)),
         categoryId: dto.categoryId ?? null,
         userId,
         kind: dto.kind?.trim() || 'asset',
@@ -367,7 +390,7 @@ export class ProductsService {
       where: { id },
       data: {
         name,
-        price: dto.price,
+        ...(dto.price !== undefined ? await this.priceData(dto.price, dto.currency) : {}),
         categoryId: dto.categoryId,
         kind: dto.kind?.trim(),
         periodDays: dto.periodDays,

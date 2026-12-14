@@ -5,12 +5,14 @@ import { CreateExpenseDto, ExpenseToProductDto, UpdateExpenseDto } from './dto/e
 import { normalizePage, Paginated, SortOrder, sinceDaysAgo } from '../common/paginated';
 import { parseActiveUntil } from '../common/expiry';
 import { assertCategoryVisible } from '../common/categories';
+import { frozenRates, rateOf, ratesJson, roundPrice } from '../common/money';
+import { RatesService } from '../rates/rates.service';
 
 /** Потолок суммы: колонки Decimal(12,2) — всё выше падало бы 500-й ошибкой БД. */
 const MAX_AMOUNT = 9_999_999_999;
 
 const INCLUDE = {
-  product: { select: { id: true, name: true, price: true } },
+  product: { select: { id: true, name: true, price: true, rates: true } },
   category: { select: { id: true, name: true, color: true } },
 } satisfies Prisma.ExpenseInclude;
 
@@ -19,7 +21,10 @@ type ExpenseSortField = (typeof EXPENSE_ORDER_FIELDS)[number];
 
 @Injectable()
 export class ExpensesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rates: RatesService,
+  ) {}
 
   private map(e: {
     id: number;
@@ -30,6 +35,7 @@ export class ExpensesService {
     qty: number;
     unitPrice: unknown;
     total: unknown;
+    rates: unknown;
     name?: string | null;
     note: string | null;
     date: Date;
@@ -39,6 +45,7 @@ export class ExpensesService {
       product: e.product ? { ...e.product, price: Number(e.product.price) } : null,
       unitPrice: Number(e.unitPrice),
       total: Number(e.total),
+      rates: frozenRates(e.rates),
     };
   }
 
@@ -126,11 +133,11 @@ export class ExpensesService {
       throw new BadRequestException('Укажите название покупки или выберите позицию');
     }
     if (dto.categoryId) await assertCategoryVisible(this.prisma, userId, dto.categoryId);
-    let product: { id: number; price: unknown; categoryId: number | null; userId: number | null } | null = null;
+    let product: { id: number; price: unknown; rates: unknown; categoryId: number | null; userId: number | null } | null = null;
     if (dto.productId) {
       product = await this.prisma.product.findUnique({
         where: { id: dto.productId },
-        select: { id: true, price: true, categoryId: true, userId: true },
+        select: { id: true, price: true, rates: true, categoryId: true, userId: true },
       });
       if (!product) throw new BadRequestException('Позиция не найдена');
       // в чужой продукт трату писать нельзя (системные шаблоны без владельца — общие)
@@ -145,9 +152,16 @@ export class ExpensesService {
 
     // цена за единицу: явная → из итога (total / qty) → цена продукта; итог всегда = цена × кол-во,
     // иначе unitPrice × qty и total расходились в журнале
-    const unit =
-      dto.unitPrice ?? (dto.total !== undefined ? dto.total / dto.qty : product ? Number(product.price) : 0);
-    const total = dto.total ?? unit * dto.qty;
+    // суммы приходят в валюте dto.currency; в базу пишем ₽ и закрепляем курс, чтобы сумма не менялась вместе с ним
+    const now = await this.rates.current();
+    const rate = rateOf(now, dto.currency);
+    // цена продукта — такой, какой её видит пользователь в своей валюте (по курсу продукта)
+    const productPrice = product
+      ? roundPrice(Number(product.price) * rateOf(frozenRates(product.rates) ?? now, dto.currency))
+      : 0;
+    const unitShown = dto.unitPrice ?? (dto.total !== undefined ? dto.total / dto.qty : productPrice);
+    const unit = unitShown / rate;
+    const total = (dto.total ?? unitShown * dto.qty) / rate;
     if (!total || total <= 0) throw new BadRequestException('Не удалось определить сумму траты');
     if (total > MAX_AMOUNT || unit > MAX_AMOUNT) throw new BadRequestException('Сумма траты слишком велика');
 
@@ -168,6 +182,7 @@ export class ExpensesService {
         qty: dto.qty,
         unitPrice: new Prisma.Decimal(unit),
         total: new Prisma.Decimal(total),
+        rates: ratesJson(now),
         name: dto.name ?? null,
         note: dto.note ?? null,
         date,
@@ -211,12 +226,16 @@ export class ExpensesService {
     };
 
     if (dto.qty !== undefined || dto.unitPrice !== undefined) {
-      const unit = dto.unitPrice ?? Number(expense.unitPrice);
+      // правка идёт по курсу, закреплённому за тратой: исправление цены не сдвигает курс записи
+      const saved = frozenRates(expense.rates);
+      const base = saved ?? (await this.rates.current());
+      const unit = dto.unitPrice !== undefined ? dto.unitPrice / rateOf(base, dto.currency) : Number(expense.unitPrice);
       const total = unit * (dto.qty ?? expense.qty);
       if (!total || total <= 0) throw new BadRequestException('Не удалось определить сумму траты');
-      if (total > MAX_AMOUNT) throw new BadRequestException('Сумма траты слишком велика');
+      if (total > MAX_AMOUNT || unit > MAX_AMOUNT) throw new BadRequestException('Сумма траты слишком велика');
       data.unitPrice = new Prisma.Decimal(unit);
       data.total = new Prisma.Decimal(total);
+      if (!saved) data.rates = ratesJson(base);
     }
 
     const updated = await this.prisma.expense.update({ where: { id }, data, include: INCLUDE });
@@ -256,6 +275,7 @@ export class ExpensesService {
         data: {
           name,
           price: expense.unitPrice,
+          rates: ratesJson(frozenRates(expense.rates)),
           categoryId: dto.categoryId ?? expense.categoryId ?? null,
           userId: expense.userId,
           kind: 'asset',

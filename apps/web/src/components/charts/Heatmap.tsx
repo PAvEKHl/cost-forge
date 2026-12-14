@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { HeatmapData } from '@/lib/api';
-import { money, shortMoney } from '@/lib/format';
+import { amount, shortAmount } from '@/lib/format';
 
 /** GitHub-стиль тепловая карта трат по дням, неоновые квадраты. */
 export function Heatmap({ data }: { data: HeatmapData }) {
@@ -45,7 +45,7 @@ export function Heatmap({ data }: { data: HeatmapData }) {
                   key={di}
                   className={`w-[13px] h-[13px] shrink-0 ${cell.total > 0 ? 'hm-glow' : ''}`}
                   style={{ background: colorFor(cell.total), ['--hm' as string]: colorFor(cell.total) }}
-                  title={`${cell.date} — ${money(cell.total)}`}
+                  title={`${cell.date} — ${amount(cell.total)}`}
                 />
               );
             })}
@@ -53,7 +53,7 @@ export function Heatmap({ data }: { data: HeatmapData }) {
         ))}
       </div>
       <div className="flex items-center gap-2 mt-3 font-mono text-[10px] text-muted">
-        <span>{shortMoney(0)}</span>
+        <span>{shortAmount(0)}</span>
         <span className="w-[13px] h-[13px]" style={{ background: 'var(--line)' }} />
         {[0.25, 0.45, 0.7, 1].map((a) => (
           <span
@@ -62,7 +62,7 @@ export function Heatmap({ data }: { data: HeatmapData }) {
             style={{ background: `color-mix(in srgb, var(--neon) ${a * 100}%, transparent)` }}
           />
         ))}
-        <span>{money(max)}</span>
+        <span>{amount(max)}</span>
       </div>
     </div>
   );

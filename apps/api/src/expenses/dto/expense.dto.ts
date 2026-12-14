@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsDateString,
   IsInt,
   IsNotEmpty,
@@ -10,6 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { CURRENCY_CODES, CurrencyCode } from '../../common/money';
 
 export class CreateExpenseDto {
   @IsOptional()
@@ -30,6 +32,11 @@ export class CreateExpenseDto {
   @IsPositive()
   @Max(9_999_999_999)
   unitPrice?: number;
+
+  /** Валюта, в которой указана цена. Без неё — ₽. */
+  @IsOptional()
+  @IsIn(CURRENCY_CODES)
+  currency?: CurrencyCode;
 
   @IsOptional()
   @IsNumber()
@@ -77,6 +84,11 @@ export class UpdateExpenseDto {
   @IsPositive()
   @Max(9_999_999_999)
   unitPrice?: number;
+
+  /** Валюта, в которой указана цена. Без неё — ₽. */
+  @IsOptional()
+  @IsIn(CURRENCY_CODES)
+  currency?: CurrencyCode;
 
   @IsOptional()
   @IsString()

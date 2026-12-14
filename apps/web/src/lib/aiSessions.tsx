@@ -14,6 +14,8 @@ export interface AiExpenseItem {
   qty: number;
   /** В базе ₽ — на экран через money(). */
   total: number;
+  /** Курсы, закреплённые за тратой (нет в старых чатах). */
+  rates?: Record<string, number> | null;
   category: string | null;
   date: string;
 }

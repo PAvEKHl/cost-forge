@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { ratesJson } from '../common/money';
+import { RatesService } from '../rates/rates.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ensureBuiltinCategories } from '../common/categories';
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, buildDemoExpenseRows, demoProductData } from './demo-data';
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rates: RatesService,
+  ) {}
 
   async overview() {
     const dayAgo = new Date(Date.now() - 86400000);
@@ -54,7 +59,8 @@ export class AdminService {
    * Демо-данные: докидывает недостающие категории/продукты из сида
    * и генерирует траты за 60 дней, если трат ещё нет.
    */
-  seedDemoData() {
+  async seedDemoData() {
+    const rates = ratesJson(await this.rates.current());
     return this.prisma.$transaction(async (tx) => {
       const { byName: catByName, created: categoriesCreated } = await ensureBuiltinCategories(tx, DEMO_CATEGORIES);
 
@@ -63,7 +69,7 @@ export class AdminService {
         const exists = await tx.product.findFirst({ where: { name: p.name } });
         if (!exists) {
           await tx.product.create({
-            data: demoProductData(p, catByName.get(p.category)),
+            data: { ...demoProductData(p, catByName.get(p.category)), rates },
           });
           productsCreated++;
         }
@@ -76,7 +82,7 @@ export class AdminService {
         expensesSkipped = true;
       } else {
         const rows = buildDemoExpenseRows(products, 60);
-        await tx.expense.createMany({ data: rows });
+        await tx.expense.createMany({ data: rows.map((r) => ({ ...r, rates })) });
         expensesCreated = rows.length;
       }
 

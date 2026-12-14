@@ -2,6 +2,8 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { Prisma } from '@prisma/client';
 import * as zlib from 'zlib';
 import { resolveCategory } from '../common/categories';
+import { frozenRates, Rates, ratesJson } from '../common/money';
+import { RatesService } from '../rates/rates.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSnapshotDto } from './dto/snapshot.dto';
 
@@ -15,6 +17,7 @@ export interface SnapshotPayload {
   products: Array<{
     n: string;
     p: string; // Decimal как строка
+    r?: Rates | null; // закреплённые курсы; нет в старых снимках
     c: number | null; // индекс категории в categories[]
     k: string;
     d?: number | null; // УСТАРЕЛО (окно видимости убрано) — только для чтения старых снимков
@@ -31,6 +34,7 @@ export interface SnapshotPayload {
     q: number;
     u: string;
     t: string;
+    r?: Rates | null;
     n: string | null;
     nm?: string | null; // название покупки без продукта (Expense.name)
     d: string; // ISO
@@ -43,6 +47,7 @@ export interface SnapshotSourceProduct {
   id: number;
   name: string;
   price: Prisma.Decimal | string | number;
+  rates?: unknown;
   kind?: string | null;
   periodDays?: number | null;
   expiresAt?: Date | null;
@@ -58,6 +63,7 @@ export interface SnapshotSourceExpense {
   qty: number;
   unitPrice: Prisma.Decimal | string | number;
   total: Prisma.Decimal | string | number;
+  rates?: unknown;
   name?: string | null;
   note?: string | null;
   date: Date;
@@ -85,6 +91,7 @@ export function buildSnapshotBuffer(
     products: products.map((p) => ({
       n: p.name,
       p: new Prisma.Decimal(p.price).toString(),
+      r: frozenRates(p.rates),
       c: catIndex(p.category?.name),
       k: p.kind ?? 'asset',
       t: p.periodDays ?? null,
@@ -100,6 +107,7 @@ export function buildSnapshotBuffer(
       q: e.qty,
       u: new Prisma.Decimal(e.unitPrice).toString(),
       t: new Prisma.Decimal(e.total).toString(),
+      r: frozenRates(e.rates),
       n: e.note ?? null,
       nm: e.name ?? null,
       d: e.date.toISOString(),
@@ -114,7 +122,10 @@ export function buildSnapshotBuffer(
 
 @Injectable()
 export class SnapshotsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rates: RatesService,
+  ) {}
 
   /** Список снимков владельца + флаг «можно ли сохранять сегодня» (лимит: раз в сутки). */
   async list(userId: number | null) {
@@ -215,6 +226,8 @@ export class SnapshotsService {
       throw new BadRequestException('Неизвестный формат снимка');
     }
 
+    // старые снимки без курса: закрепляем текущий
+    const now = await this.rates.current();
     return this.prisma.$transaction(async (tx) => {
       // категории глобальные: недостающие создаём по имени (без дубликатов)
       const usedCatNames = new Set<string>();
@@ -239,6 +252,7 @@ export class SnapshotsService {
           data: {
             name: sp.n,
             price: new Prisma.Decimal(sp.p),
+            rates: ratesJson(frozenRates(sp.r) ?? now),
             categoryId: catId(sp.c),
             userId,
             kind: sp.k ?? 'asset',
@@ -263,6 +277,7 @@ export class SnapshotsService {
           qty: se.q,
           unitPrice: new Prisma.Decimal(se.u),
           total: new Prisma.Decimal(se.t),
+          rates: ratesJson(frozenRates(se.r) ?? now),
           name: se.nm ?? null,
           note: se.n,
           date: new Date(se.d),

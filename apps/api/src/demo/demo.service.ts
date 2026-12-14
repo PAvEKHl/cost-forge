@@ -3,6 +3,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { VisitorsService } from '../visitors/visitors.service';
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SHOWCASE, buildDemoExpenseRows, demoProductData } from '../admin/demo-data';
 import { ensureBuiltinCategories } from '../common/categories';
+import { ratesJson } from '../common/money';
+import { RatesService } from '../rates/rates.service';
 import { buildSnapshotBuffer } from '../snapshots/snapshots.service';
 
 @Injectable()
@@ -10,6 +12,7 @@ export class DemoService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly visitors: VisitorsService,
+    private readonly rates: RatesService,
   ) {}
 
   /**
@@ -21,6 +24,8 @@ export class DemoService {
     if (!clientId) throw new BadRequestException('Не передан X-Client-Id');
     const user = await this.visitors.register({ clientId });
 
+    const rates = ratesJson(await this.rates.current());
+
     return this.prisma.$transaction(async (tx) => {
       // демо-категории — встроенные (общие, только чтение): недостающие создаём один раз, без дублей
       const { byName: catByName, created: categoriesCreated } = await ensureBuiltinCategories(tx, DEMO_CATEGORIES);
@@ -30,7 +35,7 @@ export class DemoService {
         const exists = await tx.product.findFirst({ where: { name: p.name, userId: user.id } });
         if (!exists) {
           await tx.product.create({
-            data: demoProductData(p, catByName.get(p.category), user.id),
+            data: { ...demoProductData(p, catByName.get(p.category), user.id), rates },
           });
           productsCreated++;
         }
@@ -44,7 +49,7 @@ export class DemoService {
         expensesSkipped = true;
       } else {
         const rows = buildDemoExpenseRows(products, 60, user.id, DEMO_SHOWCASE);
-        await tx.expense.createMany({ data: rows });
+        await tx.expense.createMany({ data: rows.map((r) => ({ ...r, rates })) });
         expensesCreated = rows.length;
 
         // витринные записи для списка «ЗАПИСИ»: 7 снимков вглубь времени —
